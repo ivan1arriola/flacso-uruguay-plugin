@@ -37,6 +37,13 @@ function wp_unslash($value) { return $value; }
 function get_current_screen() { return $GLOBALS['wp_screen']; }
 function add_submenu_page($parent, $title, $menu_title, $cap, $slug) { $GLOBALS['wp_submenu_added'][] = array($parent, $slug); return $slug; }
 
+$GLOBALS['caps'] = array('read', 'edit_posts', 'manage_options', 'flacso_view_inquiries', 'publish_posts');
+function current_user_can($cap) { return in_array($cap, $GLOBALS['caps'], true); }
+function esc_html($t) { return $t; }
+function sanitize_title($t) { return strtolower(str_replace(' ', '-', $t)); }
+function get_post_type_object($type) { return in_array($type, array('oferta-academica', 'seminario'), true) ? (object) array('cap' => (object) array('create_posts' => 'publish_posts')) : null; }
+class FLACSO_Academic_Assistant { public const VIEW_INQUIRIES = 'flacso_view_inquiries'; }
+
 require_once $root . '/includes/core/class-flacso-admin-menu.php';
 
 // 1. Apagado por defecto: nada cambia.
@@ -53,6 +60,7 @@ foreach (array('options-general.php', 'tools.php', 'edit.php?post_type=page', 'e
 foreach (array('oferta-academica', 'plan-articulacion', 'seminario', 'docente', 'programa-academico', 'tabla-precio', 'convenio', 'evento', 'pregunta-frecuente') as $type) {
     menu_assert('flacso-panel' === FLACSO_Admin_Menu::nest_post_types(array('show_in_menu' => true), $type)['show_in_menu'], "encendido: {$type} se anida bajo FLACSO");
 }
+menu_assert('flacso-panel' === FLACSO_Admin_Menu::nest_post_types(array(), 'docente')['show_in_menu'], 'encendido: docente sin show_in_menu también se anida');
 foreach (array('cohorte', 'edicion', 'page', 'post', 'attachment') as $type) {
     menu_assert(false === FLACSO_Admin_Menu::nest_post_types(array('show_in_menu' => false), $type)['show_in_menu'], "encendido: {$type} no se toca");
 }
@@ -63,20 +71,37 @@ function __return_false() { return false; }
 menu_assert(false === FLACSO_Admin_Menu::enabled(), 'el filtro flacso_unified_admin_menu puede apagar el menú');
 $GLOBALS['wp_filters']['flacso_unified_admin_menu'] = array();
 
-// 4. Orden del submenú: lista por uso, lo desconocido al final, otros menús intactos.
+// 4. Orden del submenú: secciones con encabezado, etiquetas nuevas, extras, otros menús intactos.
 $submenu['flacso-panel'] = array(
     array('Sistema', 'manage_options', 'flacso-sistema'),
     array('Ajeno', 'read', 'otra-pantalla'),
-    array('Eventos', 'edit_posts', 'edit.php?post_type=evento'),
+    array('Todos los eventos', 'edit_posts', 'edit.php?post_type=evento'),
     array('Resumen', 'read', 'flacso-panel'),
-    array('Consultas', 'read', 'flacso-consultas'),
-    array('Ofertas', 'read', 'edit.php?post_type=oferta-academica'),
+    array('Más información', 'read', 'flacso-consultas'),
+    array('Todas las ofertas', 'read', 'edit.php?post_type=oferta-academica'),
 );
 $submenu['options-general.php'] = array(array('Generales', 'manage_options', 'options-general.php'));
+$original = $submenu['flacso-panel'];
 FLACSO_Admin_Menu::sort_submenu();
 $order = array_column($submenu['flacso-panel'], 2);
-menu_assert(array('flacso-panel', 'edit.php?post_type=oferta-academica', 'edit.php?post_type=evento', 'flacso-consultas', 'flacso-sistema', 'otra-pantalla') === $order, 'el submenú FLACSO queda ordenado por uso: ' . implode(' | ', $order));
+$expected = array('flacso-panel', '#flacso-sec-académico', 'edit.php?post_type=oferta-academica', 'post-new.php?post_type=oferta-academica', 'post-new.php?post_type=seminario',
+    '#flacso-sec-contenido-del-sitio', 'edit.php?post_type=evento', '#flacso-sec-consultas-y-comunicación', 'flacso-consultas',
+    'admin.php?page=flacso-consultas-resumen', 'admin.php?page=flacso-consultas-oferta-pais', 'admin.php?page=flacso-consultas-comparacion', 'admin.php?page=flacso-consultas-campanas', 'admin.php?page=flacso-consultas-exportar',
+    '#flacso-sec-configuración', 'flacso-sistema', 'otra-pantalla');
+menu_assert($expected === $order, 'el submenú FLACSO queda en secciones: ' . implode(' | ', $order));
+$labels = array_column($submenu['flacso-panel'], 0, 2);
+menu_assert('Ofertas' === $labels['edit.php?post_type=oferta-academica'] && 'Consultas' === $labels['flacso-consultas'], 'las etiquetas se renombran');
 menu_assert(1 === count($submenu['options-general.php']), 'los menús nativos no se tocan');
+$GLOBALS['caps'] = array('read', 'edit_posts', 'publish_posts');
+$submenu['flacso-panel'] = $original;
+FLACSO_Admin_Menu::sort_submenu();
+$order = array_column($submenu['flacso-panel'], 2);
+menu_assert(!in_array('#flacso-sec-configuración', $order, true), 'sin manage_options desaparece el encabezado Configuración');
+menu_assert(array() === array_filter($order, static fn($s) => 0 === strpos($s, 'admin.php?page=')), 'sin flacso_view_inquiries desaparecen las vistas de analítica');
+$submenu['flacso-panel'] = array_map(static fn($i) => 'flacso-panel' === $i[2] ? array('Resumen', 'flacso_access', 'flacso-panel') : $i, $original);
+FLACSO_Admin_Menu::sort_submenu();
+menu_assert(0 !== strpos($submenu['flacso-panel'][0][2], '#'), 'sin acceso a Resumen, la primera entrada no es un encabezado');
+$GLOBALS['caps'] = array('read', 'edit_posts', 'manage_options', 'flacso_view_inquiries', 'publish_posts');
 
 // 5. "Tipos de oferta" se agrega una sola vez.
 $submenu['flacso-panel'] = array();
@@ -93,7 +118,10 @@ $GLOBALS['wp_screen'] = (object) array('post_type' => 'page');
 menu_assert('edit.php?post_type=page' === FLACSO_Admin_Menu::highlight_parent('edit.php?post_type=page'), 'las páginas nativas no cambian');
 $_GET['page'] = 'flacso-consultas-comparacion';
 menu_assert('flacso-panel' === FLACSO_Admin_Menu::highlight_parent('admin.php'), 'una vista de Consultas resalta FLACSO');
-menu_assert('flacso-consultas' === FLACSO_Admin_Menu::highlight_submenu(null), 'una vista de Consultas resalta la entrada Consultas');
+menu_assert('admin.php?page=flacso-consultas-comparacion' === FLACSO_Admin_Menu::highlight_submenu(null), 'una vista de Consultas resalta su propia entrada');
+$GLOBALS['pagenow'] = 'post-new.php'; $_GET['page'] = ''; $_GET['post_type'] = 'seminario';
+menu_assert('post-new.php?post_type=seminario' === FLACSO_Admin_Menu::highlight_submenu(null), 'Añadir seminario resalta su entrada');
+unset($_GET['post_type']); $GLOBALS['pagenow'] = ''; $_GET['page'] = 'flacso-consultas-comparacion';
 $GLOBALS['wp_options'][FLACSO_Admin_Menu::OPTION] = '0';
 menu_assert('admin.php' === FLACSO_Admin_Menu::highlight_parent('admin.php'), 'apagado: no se altera el resaltado');
 unset($_GET['page']);
