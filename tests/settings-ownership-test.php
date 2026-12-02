@@ -24,6 +24,7 @@ $files = [
     'portada' => $root . '/modules/main-page/includes/class-flacso-main-page-unified-settings.php',
     'portada_ajax' => $root . '/modules/main-page/includes/class-flacso-ajax-settings.php',
     'seminars' => $root . '/modules/seminarios/includes/class-seminario-settings.php',
+    'convenios' => $root . '/modules/convenios/includes/class-convenios-settings.php',
 ];
 
 foreach ($files as $name => $path) {
@@ -38,6 +39,7 @@ $mail_init = (string) file_get_contents($files['mail_init']);
 $portada = (string) file_get_contents($files['portada']);
 $portada_ajax = (string) file_get_contents($files['portada_ajax']);
 $seminars = (string) file_get_contents($files['seminars']);
+$convenios = (string) file_get_contents($files['convenios']);
 
 // Navegación principal por dominios.
 ownership_assert(strpos($admin, "admin.php?page=flacso-correos") !== false, 'Panel FLACSO debe enlazar a Correos');
@@ -86,6 +88,14 @@ ownership_assert(strpos($portada_ajax, "flacso_nav_announcement_enabled") !== fa
 
 // Seminarios es dueño de su comportamiento global.
 ownership_assert(strpos($seminars, "flacso_seminarios_dias_cierre_post_inicio") !== false, 'Seminarios conserva el ajuste del plazo automático de cierre');
+
+// Convenios es dueño de sus textos públicos; ninguno trae texto por defecto.
+ownership_assert(strpos($convenios, "PAGE_SLUG = 'flacso-convenios-settings'") !== false, 'Convenios debe tener página de ajustes propia');
+foreach (['flacso_convenios_lede', 'flacso_convenios_beneficio', 'flacso_convenios_como_pedirlo'] as $option) {
+    ownership_assert(strpos($convenios, "'{$option}'") !== false, "Convenios debe ser dueño de {$option}");
+}
+ownership_assert(strpos($convenios, "'default' => ''") !== false, 'Los textos de convenios arrancan vacíos');
+ownership_assert(strpos($convenios, "'manage_options'") !== false, 'Los ajustes de convenios exigen manage_options');
 
 // El formulario flotante de ofertas se retiró: el único formulario es el de «Más información».
 ownership_assert(!file_exists($root . '/modules/oferta-academica/includes/class-oferta-consulta-form.php'), 'El formulario flotante de Oferta no debe existir');

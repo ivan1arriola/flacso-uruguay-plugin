@@ -58,6 +58,7 @@ class FLACSO_Admin_Menu {
         ],
         'Configuración' => [
             'flacso-seminarios-settings' => 'Ajustes de seminarios',
+            'flacso-convenios-settings' => 'Ajustes de convenios',
             'flacso-integracion-meta' => 'Analítica y Meta',
             'flacso-sistema' => 'Sistema',
         ],
