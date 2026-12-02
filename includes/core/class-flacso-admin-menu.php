@@ -68,6 +68,7 @@ class FLACSO_Admin_Menu {
         add_action('admin_menu', [self::class, 'add_taxonomy_submenu'], 997);
         add_action('admin_menu', [self::class, 'sort_submenu'], 998);
         add_action('admin_head', [self::class, 'section_css']);
+        add_action('adminmenu', [self::class, 'section_js']);
         add_filter('parent_file', [self::class, 'highlight_parent'], 20);
         add_filter('submenu_file', [self::class, 'highlight_submenu'], 20);
     }
@@ -143,8 +144,47 @@ class FLACSO_Admin_Menu {
 
     public static function section_css(): void {
         if (self::enabled()) {
-            echo '<style>#adminmenu a:has(.flacso-menu-section){pointer-events:none;cursor:default;opacity:.7;text-transform:uppercase;font-size:11px;margin-top:6px}</style>';
+            echo '<style>#adminmenu a:has(.flacso-menu-section){cursor:pointer;opacity:.7;text-transform:uppercase;font-size:11px;margin-top:6px}'
+                . '#toplevel_page_flacso-panel a[aria-expanded]::before{content:"\25B8  "}#toplevel_page_flacso-panel a[aria-expanded=true]::before{content:"\25BE  "}'
+                . '#adminmenu li.flacso-collapsed{display:none}</style>';
         }
+    }
+
+    /** Secciones plegables: cerradas por defecto salvo la actual; el estado se guarda por sección. */
+    public static function section_js(): void {
+        if (!self::enabled()) {
+            return;
+        }
+        echo <<<'JS'
+<script>
+(function(){
+var m=document.querySelector('#toplevel_page_flacso-panel .wp-submenu');
+if(!m)return;
+var groups=[],g;
+function store(k,v){try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v);}catch(e){}}
+[].forEach.call(m.children,function(li){
+ var a=li.querySelector('a');
+ if(li.querySelector('.flacso-menu-section')){g={a:a,items:[]};groups.push(g);}
+ else if(g)g.items.push(li);
+});
+groups.forEach(function(g){
+ var k='flacso-sec:'+g.a.hash;
+ function set(o){
+  g.a.setAttribute('role','button');
+  g.a.setAttribute('aria-expanded',o);
+  g.items.forEach(function(li){li.classList.toggle('flacso-collapsed',!o);});
+ }
+ set(g.items.some(function(li){return li.classList.contains('current');})||store(k)==='1');
+ g.a.addEventListener('click',function(e){
+  e.preventDefault();
+  var o=g.a.getAttribute('aria-expanded')!=='true';
+  set(o);
+  store(k,o?'1':'0');
+ });
+});
+})();
+</script>
+JS;
     }
 
     private static function in_consultas(): bool {
