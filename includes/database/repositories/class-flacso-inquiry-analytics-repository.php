@@ -89,7 +89,7 @@ class FLACSO_Inquiry_Analytics_Repository {
      * Devuelve una expresión comparable aunque la fecha llegue como DateTime de
      * PostgreSQL, como ISO-8601 o quede sólo en createdAt en datos históricos.
      */
-    private static function timestamp_expression(PDO $pdo): string {
+    public static function timestamp_expression(PDO $pdo): string {
         $fallback = 'COALESCE("inquiryAt", "createdAt")';
         if ((string) $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
             return "datetime(REPLACE(SUBSTR({$fallback}, 1, 19), 'T', ' '))";
