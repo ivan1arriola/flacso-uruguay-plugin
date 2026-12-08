@@ -14,6 +14,7 @@
     display:grid!important;
     grid-template-columns:208px minmax(0,1fr) 264px;
     grid-template-areas:"navigation heading publication" "navigation main publication";
+    grid-template-rows:auto 1fr;
     align-items:start;
     gap:18px 20px;
     width:100%;
@@ -234,6 +235,7 @@
     .flacso-academic-workspace-screen #poststuff #post-body.flacso-editor-layout{
         grid-template-columns:minmax(0,1fr);
         grid-template-areas:"navigation" "heading" "publication" "main";
+        grid-template-rows:none;
         gap:12px;
     }
     .flacso-academic-workspace-screen #flacso-academic-editor-nav{
