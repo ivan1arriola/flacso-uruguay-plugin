@@ -80,6 +80,14 @@ final class FLACSO_Carta_Settings_Admin {
                     <section class="flacso-carta-textos__group">
                         <h2><?php echo esc_html($group[0]); ?></h2>
                         <p class="description"><?php echo esc_html($group[1]); ?></p>
+                        <?php if ($group_key === 'practica') : ?>
+                            <div class="notice notice-info inline"><p>
+                                <?php esc_html_e('Estos textos ahora se editan de a uno, con su ícono y las ofertas donde se muestran, en', 'flacso-uruguay'); ?>
+                                <a href="<?php echo esc_url(admin_url('edit.php?post_type=carta_info')); ?>"><?php esc_html_e('Información práctica de la carta', 'flacso-uruguay'); ?></a>.
+                            </p></div>
+                            </section>
+                            <?php continue; ?>
+                        <?php endif; ?>
                         <?php foreach (FLACSO_Carta_Settings::keys() as $key) : ?>
                             <?php
                             $meta = FLACSO_Carta_Settings::describe($key);

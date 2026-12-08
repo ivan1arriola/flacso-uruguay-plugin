@@ -38,6 +38,7 @@ flacso_safe_require('modules/oferta-academica/includes/class-academic-catalog.ph
 flacso_safe_require('modules/oferta-academica/includes/class-academic-api.php');
 flacso_safe_require('modules/oferta-academica/includes/class-carta-settings.php');
 flacso_safe_require('modules/oferta-academica/includes/class-carta-settings-admin.php');
+flacso_safe_require('modules/oferta-academica/includes/class-carta-info.php');
 flacso_safe_require('modules/oferta-academica/includes/class-academic-settings-api.php');
 flacso_safe_require('modules/oferta-academica/includes/class-preinscription-ajax-handlers.php');
 flacso_safe_require('modules/oferta-academica/includes/homepage.php');
@@ -67,6 +68,7 @@ FLACSO_Offer_Carta_Contact_Bridge::init();
 FLACSO_Academic_Document_Source_Admin::init();
 FLACSO_Academic_Team_Editor::init();
 FLACSO_Carta_Settings_Admin::init();
+FLACSO_Carta_Info::init();
 Tabla_Precio_Schema::init();
 FLACSO_Academic_API::init();
 FLACSO_Academic_Settings_API::init();

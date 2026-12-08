@@ -18,7 +18,7 @@ class FLACSO_Admin_Menu {
 
     private const POST_TYPES = [
         'oferta-academica', 'plan-articulacion', 'seminario', 'docente', 'programa-academico',
-        'tabla-precio', 'convenio', 'evento', 'pregunta-frecuente',
+        'tabla-precio', 'convenio', 'evento', 'pregunta-frecuente', 'carta_info',
     ];
 
     // shortcut: etiquetas sin i18n, pasar a __() si el sitio se traduce.
@@ -35,6 +35,7 @@ class FLACSO_Admin_Menu {
             self::TAXONOMY_SLUG => 'Tipos de oferta',
             'edit.php?post_type=tabla-precio' => 'Tablas de precios',
             'flacso-carta-textos' => 'Textos de la carta',
+            'edit.php?post_type=carta_info' => 'Información práctica de la carta',
             'edit.php?post_type=docente' => 'Equipo docente',
             'edit.php?post_type=convenio' => 'Convenios',
         ],

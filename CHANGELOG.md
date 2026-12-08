@@ -1,6 +1,7 @@
 ## Unreleased
 
 ### Cambios
+- La sección «Información práctica» de la carta pasa a un tipo de contenido propio: un ítem por texto, con ícono, orden y las ofertas donde se muestra. Una migración única crea los ítems a partir de los textos vigentes.
 - Retira la pantalla "Migraciones" de la Portada (`flacso-main-page-migrations`) y su acción de migración de bloques del banner de inscripciones, que ya no se usaban.
 - Retira el módulo legado `posgrados` (REST `flacso-posgrados/v1`, bloque `datos-posgrado`, metadatos de página y sincronización con docentes). El formulario de consultas y `/gracias` siguen en `main-page`.
 - Retira por completo el feed de Instagram de la Portada: sección, bloque de editor, API, importador de publicaciones como novedades, pestaña de ajustes y estilos. Se conservan el canal «instagram» de las consultas del asistente y los enlaces al perfil del tema.
