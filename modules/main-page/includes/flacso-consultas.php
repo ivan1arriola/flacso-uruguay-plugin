@@ -297,6 +297,31 @@ function flacso_consultas_map_legacy_profession( $text ) {
 }
 
 /**
+ * URL de preinscripción de una oferta académica abierta; cadena vacía si no está abierta.
+ *
+ * @param int $offer_id ID de la oferta.
+ * @return string
+ */
+function flacso_consultas_open_preinscription_url( $offer_id ) {
+	$fallback = trailingslashit( (string) get_permalink( $offer_id ) ) . 'preinscripcion';
+	if ( ! class_exists( 'FLACSO_Academic_Catalog' ) ) {
+		$abiertas = get_post_meta( $offer_id, 'inscripciones_abiertas', true );
+		return in_array( $abiertas, array( '1', 'true', true, 1 ), true ) ? $fallback : '';
+	}
+	$offer  = FLACSO_Academic_Catalog::get_offer( $offer_id );
+	$cohort = array_key_exists( 'cohorte_mas_reciente', $offer )
+		? $offer['cohorte_mas_reciente']
+		: ( $offer['cohorte_vigente'] ?? null );
+	if ( empty( $cohort['preinscripcion']['abierta'] ) ) {
+		return '';
+	}
+	if ( ! empty( $cohort['link_preinscripcion'] ) ) {
+		return (string) $cohort['link_preinscripcion'];
+	}
+	return ! empty( $cohort['preinscripcion']['url'] ) ? (string) $cohort['preinscripcion']['url'] : $fallback;
+}
+
+/**
  * Devuelve siempre una opción del enum de profesiones, o '' si no se informó nada.
  * Lo que no pertenece a la lista (texto libre de canales sin selector) se traduce.
  */
@@ -402,24 +427,10 @@ function flacso_consultas_render_form( $attributes = array() ) {
 	// ADAPTACIÓN CPT: Solo mostrar si las inscripciones están abiertas
 	$preinsc_btn_url = trailingslashit( $url_actual ) . 'preinscripcion';
 	if ( $mostrar_pre && get_post_type($id_pagina) === 'oferta-academica' ) {
-		if ( class_exists( 'FLACSO_Academic_Catalog' ) && $id_pagina > 0 ) {
-			$offer = FLACSO_Academic_Catalog::get_offer( $id_pagina );
-			$active_cohort = array_key_exists('cohorte_mas_reciente', $offer)
-			? $offer['cohorte_mas_reciente']
-			: ($offer['cohorte_vigente'] ?? null);
-			if ( ! empty( $active_cohort ) ) {
-				$mostrar_pre = ! empty( $active_cohort['preinscripcion']['abierta'] );
-				if ( ! empty( $active_cohort['link_preinscripcion'] ) ) {
-					$preinsc_btn_url = $active_cohort['link_preinscripcion'];
-				} elseif ( ! empty( $active_cohort['preinscripcion']['url'] ) ) {
-					$preinsc_btn_url = $active_cohort['preinscripcion']['url'];
-				}
-			} else {
-				$mostrar_pre = false;
-			}
-		} else {
-			$abiertas = get_post_meta($id_pagina, 'inscripciones_abiertas', true);
-			$mostrar_pre = ($abiertas === '1' || $abiertas === 'true' || $abiertas === true || $abiertas === 1);
+		$open_url    = flacso_consultas_open_preinscription_url( $id_pagina );
+		$mostrar_pre = $open_url !== '';
+		if ( $mostrar_pre ) {
+			$preinsc_btn_url = $open_url;
 		}
 	}
 
@@ -560,10 +571,9 @@ function flacso_consultas_render_form( $attributes = array() ) {
 			<button
 				type="submit"
 				id="btn-enviar"
-				class="btn btn-primary w-100 py-2 mt-2 fw-bold rounded-pill"
-				aria-label="Enviar consulta">
+				class="btn btn-primary w-100 py-2 mt-2 fw-bold rounded-pill">
 				<i class="bi bi-send-fill me-2" aria-hidden="true"></i>
-				<span class="btn-text">Enviar consulta</span>
+				<span class="btn-text">Quiero recibir la información</span>
 				<span class="btn-loading d-none">
 					<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
 					Enviando...
@@ -571,7 +581,9 @@ function flacso_consultas_render_form( $attributes = array() ) {
 			</button>
 
 			<p class="flacso-consultas-consent small text-muted text-center mt-2 mb-0">
+				Sin compromiso de inscripción.
 				<?php echo esc_html( class_exists( 'FLACSO_Offer_Campaigns' ) ? FLACSO_Offer_Campaigns::CONSENT_TEXT : 'Al enviar, aceptás recibir información de FLACSO Uruguay sobre este programa.' ); ?>
+				<a href="<?php echo esc_url( home_url( '/politica-de-privacidad/' ) ); ?>" target="_blank" rel="noopener">Política de privacidad</a>
 			</p>
 
 			<div id="form-consultas-mensaje" class="alert d-none mt-3" role="alert" aria-live="polite"></div>
@@ -1704,7 +1716,13 @@ function flacso_render_gracias_virtual() {
                                         </nav>
                                         <?php else : ?>
                                                 <nav class="flacso-gracias-buttons" aria-label="Acciones posteriores">
-                                                        <a class="flacso-gracias-btn flacso-gracias-btn--primary"
+                                                        <?php $preinsc_gracias = ( $tipo === 'solicitud_informacion' && $pid && get_post_type( $pid ) === 'oferta-academica' ) ? flacso_consultas_open_preinscription_url( $pid ) : ''; ?>
+                                                        <?php if ( $preinsc_gracias !== '' ) : ?>
+                                                        <a class="flacso-gracias-btn flacso-gracias-btn--primary" data-flacso-preinscription-cta="1" href="<?php echo esc_url( $preinsc_gracias ); ?>">
+                                                        	<span class="flacso-gracias-btn__text"><strong>Preinscribirme</strong></span>
+                                                        </a>
+                                                        <?php endif; ?>
+                                                        <a class="flacso-gracias-btn flacso-gracias-btn--<?php echo $preinsc_gracias !== '' ? 'secondary' : 'primary'; ?>"
                                                            href="<?php echo esc_url( $volver_href ); ?>" aria-label="Volver al programa seleccionado">
                                                                 <span class="flacso-gracias-btn__icon" aria-hidden="true">←</span>
                                                                 <span class="flacso-gracias-btn__text">
