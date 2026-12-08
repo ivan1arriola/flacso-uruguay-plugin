@@ -139,6 +139,8 @@ El workflow requiere:
 
 ## Documentación
 
+- [**Dominio académico: diagramas por niveles**](docs/dominio-academico/README.md): recorrido progresivo del modelo vigente, reglas y propuesta de simplificación.
+
 - [Guía de desarrollo de ambos repositorios](docs/desarrollo/README.md) y [guía técnica del plugin](docs/desarrollo/plugin.md).
 - [Referencia rápida para agentes](docs/agent-reference.md).
 - `API.md`: endpoints REST.
