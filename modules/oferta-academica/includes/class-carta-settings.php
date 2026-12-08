@@ -61,10 +61,10 @@ final class FLACSO_Carta_Settings {
      */
     public static function groups(): array {
         return [
-            'portada' => ['Distintivos de la portada', 'Portada de la carta, debajo del título.'],
-            'practica' => ['Información práctica', 'Carta · sección 04 “Información práctica”.'],
-            'confianza' => ['Por qué estudiar en FLACSO', 'Carta · sección 05.'],
-            'contacto' => ['Contacto institucional', 'Carta · sección 06 “Contacto académico” y consultas.'],
+            'portada' => ['Distintivos de la portada', 'Debajo del título de la oferta.'],
+            'practica' => ['Información práctica', 'Textos e íconos que se muestran en cada oferta.'],
+            'confianza' => ['Más información', 'Trayectoria Académica y Gestión Académica.'],
+            'contacto' => ['Contacto institucional', 'Contacto de respaldo en el panel de la carta.'],
         ];
     }
 
@@ -105,6 +105,17 @@ final class FLACSO_Carta_Settings {
     /** @return string[] */
     public static function keys(): array {
         return array_keys(self::definitions());
+    }
+
+    /** @return string[] */
+    public static function editable_keys(): array {
+        $retired = ['carta_badge_iin', 'carta_badge_presenciales', 'carta_correo_inscripciones', 'carta_telefono'];
+        return array_keys(array_filter(
+            self::definitions(),
+            static fn(array $definition, string $key): bool => $definition[2] !== 'practica'
+                && !in_array($key, $retired, true),
+            ARRAY_FILTER_USE_BOTH
+        ));
     }
 
     public static function has(string $key): bool {

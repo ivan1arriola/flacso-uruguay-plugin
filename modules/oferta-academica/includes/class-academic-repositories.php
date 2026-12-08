@@ -33,7 +33,7 @@ final class FLACSO_Academic_Repository {
                     'precision_fecha_inicio', 'estado', 'calendario_academico',
                     'modalidad', 'modalidad_descripcion', 'tabla_precio_id',
                     'preinscripcion_habilitada',
-                    'instancias_presenciales', 'carta_info_extra_html',
+                    'instancias_presenciales', 'carta_info_extra_html', 'carta_info_extra_hasta',
                 ],
             ],
             'seminarios' => [

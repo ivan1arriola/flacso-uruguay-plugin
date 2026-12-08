@@ -204,7 +204,7 @@ class CPT_Tabla_Precio {
                 $row_count ? sprintf(_n('%d fila con contenido', '%d filas con contenido', $row_count, 'flacso-uruguay'), $row_count) : __('Sin completar', 'flacso-uruguay')
             ); ?>
                 <div class="flacso-price-section-heading">
-                    <p class="description"><?php esc_html_e('La fila principal se resalta en la web y se usa como referencia cuando otra parte del sistema necesita un precio.', 'flacso-uruguay'); ?></p>
+                    <p class="description"><?php esc_html_e('La carta resalta la fila vigente por fecha. Podés indicar una o ambas fechas, inclusive. Si ninguna fila tiene fechas, se resalta la principal, que también se usa como precio de referencia.', 'flacso-uruguay'); ?></p>
                     <div class="flacso-academic-actions">
                         <span class="flacso-price-count" data-row-count></span>
                         <button type="button" class="button button-secondary" data-add-price-row>
@@ -250,7 +250,7 @@ class CPT_Tabla_Precio {
             <?php FLACSO_Academic_Admin_UI::section_start(
                 'flacso-price-preview-section',
                 __('Vista previa', 'flacso-uruguay'),
-                __('Así se verá la tabla en la página pública. En celulares, cada fila se muestra como una tarjeta.', 'flacso-uruguay'),
+                __('Revisá los conceptos, los importes y la fila principal. En celulares, cada fila se muestra como una tarjeta.', 'flacso-uruguay'),
                 'dashicons-visibility',
                 __('Se actualiza al escribir', 'flacso-uruguay'),
                 true
@@ -437,6 +437,14 @@ class CPT_Tabla_Precio {
                         placeholder="4 cuotas de U$S 268"
                     >
                 </label>
+                <label class="flacso-price-value">
+                    <span><?php esc_html_e('Vigente desde', 'flacso-uruguay'); ?></span>
+                    <input type="date" name="flacso_price_rows[<?php echo esc_attr($index); ?>][vigente_desde]" value="<?php echo esc_attr((string) ($row['vigente_desde'] ?? '')); ?>">
+                </label>
+                <label class="flacso-price-value">
+                    <span><?php esc_html_e('Vigente hasta', 'flacso-uruguay'); ?></span>
+                    <input type="date" name="flacso_price_rows[<?php echo esc_attr($index); ?>][vigente_hasta]" value="<?php echo esc_attr((string) ($row['vigente_hasta'] ?? '')); ?>">
+                </label>
                 <?php foreach ($columns as $column) : ?>
                     <?php self::render_extra_cell($index, $column, (string) ($row['extras'][$column['id']] ?? '')); ?>
                 <?php endforeach; ?>
@@ -491,6 +499,8 @@ class CPT_Tabla_Precio {
                 'usd' => (string) ($raw_row['usd'] ?? ''),
                 'extras' => is_array($raw_row['extras'] ?? null) ? $raw_row['extras'] : [],
                 'destacada' => (string) $index === (string) $featured_index,
+                'vigente_desde' => $raw_row['vigente_desde'] ?? '',
+                'vigente_hasta' => $raw_row['vigente_hasta'] ?? '',
             ]);
             $row['extras'] = array_intersect_key($row['extras'], $column_ids);
 

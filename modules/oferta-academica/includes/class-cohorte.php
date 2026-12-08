@@ -46,6 +46,7 @@ final class FLACSO_Cohorte {
             'instancias_presenciales' => ['type' => 'boolean', 'sanitize_callback' => 'rest_sanitize_boolean'],
             // Información extra (promociones, becas) de la cohorte; la carta la muestra justo después de la sección 01.
             'carta_info_extra_html'  => ['type' => 'string', 'sanitize_callback' => 'wp_kses_post'],
+            'carta_info_extra_hasta' => ['type' => 'string', 'sanitize_callback' => [self::class, 'sanitize_date']],
         ];
         foreach ($definitions as $key => $definition) {
             register_post_meta(self::POST_TYPE, $key, array_merge([
@@ -92,7 +93,13 @@ final class FLACSO_Cohorte {
     }
 
     public static function sanitize_date($value): string {
-        $value = sanitize_text_field((string) $value);
+        if (!is_string($value)) {
+            return '';
+        }
+        $value = sanitize_text_field($value);
+        if (!preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/D', $value)) {
+            return '';
+        }
         $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
         return $date && $date->format('Y-m-d') === $value ? $value : '';
     }
@@ -259,6 +266,7 @@ final class FLACSO_Cohorte {
         $modalidad_descripcion = (string) get_post_meta($post->ID, 'modalidad_descripcion', true);
         $calendario_academico = (string) get_post_meta($post->ID, 'calendario_academico', true);
         $carta_info_extra_html = (string) get_post_meta($post->ID, 'carta_info_extra_html', true);
+        $carta_info_extra_hasta = (string) get_post_meta($post->ID, 'carta_info_extra_hasta', true);
         $instancias_presenciales = metadata_exists('post', $post->ID, 'instancias_presenciales')
             ? rest_sanitize_boolean(get_post_meta($post->ID, 'instancias_presenciales', true))
             : false;
@@ -449,7 +457,7 @@ final class FLACSO_Cohorte {
             FLACSO_Academic_Admin_UI::section_start(
                 'flacso-cohorte-carta-info-extra',
                 __('Información extra para Carta', 'flacso-uruguay'),
-                __('Promociones, becas u otras novedades de esta cohorte. La carta lo muestra justo después de la sección 01 «Sobre la propuesta».', 'flacso-uruguay'),
+                __('Promociones, becas u otras novedades de la cohorte vigente. Aparecen antes del calendario y la malla curricular.', 'flacso-uruguay'),
                 'dashicons-megaphone',
                 trim(wp_strip_all_tags($carta_info_extra_html)) !== '' ? __('Con información', 'flacso-uruguay') : __('Sin información', 'flacso-uruguay')
             );
@@ -462,7 +470,11 @@ final class FLACSO_Cohorte {
                 'tinymce' => ['toolbar1' => 'formatselect,bold,italic,link,bullist,numlist,undo,redo', 'toolbar2' => ''],
             ]);
             ?>
-                <p class="description"><?php esc_html_e('Dejalo vacío para no mostrar nada. Solo se muestra en la carta de la cohorte vigente de la Oferta.', 'flacso-uruguay'); ?></p>
+                <label class="flacso-academic-field" for="carta_info_extra_hasta">
+                    <span><?php esc_html_e('Mostrar hasta', 'flacso-uruguay'); ?></span>
+                    <input type="date" id="carta_info_extra_hasta" name="carta_info_extra_hasta" value="<?php echo esc_attr($carta_info_extra_hasta); ?>" aria-describedby="carta-info-extra-hasta-help">
+                    <small id="carta-info-extra-hasta-help"><?php esc_html_e('La fecha se incluye. Dejala vacía para mostrar el anuncio sin vencimiento.', 'flacso-uruguay'); ?></small>
+                </label>
             <?php FLACSO_Academic_Admin_UI::section_end(); ?>
 
             <?php
@@ -747,6 +759,7 @@ final class FLACSO_Cohorte {
             'modalidad_descripcion' => 'wp_kses_post',
             'calendario_academico' => 'esc_url_raw',
             'carta_info_extra_html' => 'wp_kses_post',
+            'carta_info_extra_hasta' => [self::class, 'sanitize_date'],
         ];
         foreach ($typed_fields as $key => $sanitizer) {
             if (isset($_POST[$key])) {

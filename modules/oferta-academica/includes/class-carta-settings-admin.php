@@ -45,7 +45,7 @@ final class FLACSO_Carta_Settings_Admin {
         $values = isset($_POST['carta_textos']) && is_array($_POST['carta_textos']) ? wp_unslash($_POST['carta_textos']) : [];
         $resets = isset($_POST['carta_textos_reset']) && is_array($_POST['carta_textos_reset']) ? wp_unslash($_POST['carta_textos_reset']) : [];
 
-        foreach (FLACSO_Carta_Settings::keys() as $key) {
+        foreach (FLACSO_Carta_Settings::editable_keys() as $key) {
             if (!empty($resets[$key])) {
                 FLACSO_Carta_Settings::reset($key);
             } elseif (array_key_exists($key, $values)) {
@@ -66,7 +66,7 @@ final class FLACSO_Carta_Settings_Admin {
         <div class="wrap flacso-carta-textos">
             <h1><?php esc_html_e('Textos de la carta', 'flacso-uruguay'); ?></h1>
             <p class="description">
-                <?php esc_html_e('Textos institucionales que se repiten en la carta de cada oferta. Debajo de cada uno figura la regla con la que se muestra. Un texto vacío no se muestra; el marcador {anio} se reemplaza por el año de inicio de la cohorte.', 'flacso-uruguay'); ?>
+                <?php esc_html_e('Textos institucionales que se repiten en la carta de cada oferta. Debajo de cada uno figura la regla con la que se muestra. Si dejás un texto vacío, se oculta.', 'flacso-uruguay'); ?>
             </p>
             <?php if ($updated) : ?>
                 <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Textos guardados.', 'flacso-uruguay'); ?></p></div>
@@ -88,7 +88,7 @@ final class FLACSO_Carta_Settings_Admin {
                             </section>
                             <?php continue; ?>
                         <?php endif; ?>
-                        <?php foreach (FLACSO_Carta_Settings::keys() as $key) : ?>
+                        <?php foreach (FLACSO_Carta_Settings::editable_keys() as $key) : ?>
                             <?php
                             $meta = FLACSO_Carta_Settings::describe($key);
                             if ($meta === null || $meta['group'] !== $group_key) {

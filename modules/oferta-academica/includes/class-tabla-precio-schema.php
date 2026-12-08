@@ -91,6 +91,8 @@ final class Tabla_Precio_Schema {
             'usd' => sanitize_text_field(self::html_to_text((string) ($row['usd'] ?? $row['us'] ?? ''))),
             'extras' => $extras,
             'destacada' => self::sanitize_boolean($row['destacada'] ?? $row['highlight'] ?? false),
+            'vigente_desde' => FLACSO_Cohorte::sanitize_date($row['vigente_desde'] ?? ''),
+            'vigente_hasta' => FLACSO_Cohorte::sanitize_date($row['vigente_hasta'] ?? ''),
         ];
     }
 

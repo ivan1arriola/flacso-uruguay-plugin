@@ -73,4 +73,25 @@ preg_match('/private const MANAGED_POST_TYPES = \[(.*?)\];/s', $admin_mode, $man
 $managed_types = $managed_match[1] ?? '';
 price_table_editor_assert(strpos($managed_types, "'tabla-precio'") === false, 'el modo editor externo no debe ocultar tabla-precio en wp-admin');
 
- echo "OK price-table-wordpress-editor-contract-test\n";
+define('ABSPATH', $root . '/');
+function sanitize_text_field($value) { return trim(strip_tags((string) $value)); }
+function wp_strip_all_tags($value) { return strip_tags($value); }
+
+require_once $root . '/modules/oferta-academica/includes/class-cohorte.php';
+require_once $root . '/modules/oferta-academica/includes/class-tabla-precio-schema.php';
+
+$rows = Tabla_Precio_Schema::sanitize_rows([
+    ['concepto' => 'Promoción', 'vigente_desde' => '2028-02-29', 'vigente_hasta' => '2028-03-31'],
+    ['concepto' => 'Precio anterior', 'destacada' => true],
+    ['concepto' => 'Precio futuro', 'vigente_desde' => '2027-02-29', 'vigente_hasta' => ['no es una fecha']],
+    ['vigente_desde' => '2028-04-01'],
+]);
+price_table_editor_assert(count($rows) === 3, 'una fila con solo fechas no representa un precio');
+price_table_editor_assert(($rows[0]['vigente_desde'] ?? null) === '2028-02-29' && ($rows[0]['vigente_hasta'] ?? null) === '2028-03-31', 'las fechas de vigencia válidas se conservan');
+price_table_editor_assert($rows[1]['destacada'] && empty($rows[1]['vigente_desde']) && empty($rows[1]['vigente_hasta']), 'la fila principal histórica conserva su formato sin vigencia');
+price_table_editor_assert(empty($rows[2]['vigente_desde']) && empty($rows[2]['vigente_hasta']), 'las fechas imposibles y los valores no escalares se limpian');
+foreach (['vigente_desde', 'vigente_hasta'] as $field) {
+    price_table_editor_assert(strpos($cpt, '[' . $field . ']') !== false, "cada fila permite editar y guardar {$field}");
+}
+
+echo "OK price-table-wordpress-editor-contract-test\n";

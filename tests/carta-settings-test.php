@@ -29,6 +29,13 @@ $expected = [
     'carta_correo_inscripciones', 'carta_telefono', 'carta_contacto_nombre', 'carta_contacto_rol',
 ];
 carta_settings_assert(FLACSO_Carta_Settings::keys() === $expected, 'las claves de la carta están definidas en un solo lugar');
+$editable = FLACSO_Carta_Settings::editable_keys();
+foreach (['carta_badge_iin', 'carta_badge_presenciales', 'carta_pago_pesos', 'carta_correo_inscripciones', 'carta_telefono'] as $retired) {
+    carta_settings_assert(!in_array($retired, $editable, true), "{$retired} ya no se edita en Textos de la carta");
+}
+foreach (['carta_badge_mec', 'carta_badge_apostilla', 'carta_badge_red', 'carta_mas_info_trayectoria_html', 'carta_contacto_nombre', 'carta_contacto_rol'] as $active) {
+    carta_settings_assert(in_array($active, $editable, true), "{$active} sigue editable en Textos de la carta");
+}
 carta_settings_assert(strpos(FLACSO_Carta_Settings::get('carta_pago_pesos'), '{anio}') !== false, 'el texto de pagos en pesos conserva el marcador {anio}');
 carta_settings_assert(FLACSO_Carta_Settings::get('carta_mas_info_section_title') === 'Más información', 'el título por defecto coincide con la API de ajustes');
 carta_settings_assert(FLACSO_Carta_Settings::get('carta_correo_inscripciones') === '', 'sin correo institucional predeterminado');
