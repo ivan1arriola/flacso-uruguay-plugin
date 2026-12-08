@@ -44,7 +44,7 @@ price_table_editor_assert(strpos($css, '@media (max-width: 782px)') !== false, '
 price_table_editor_assert(strpos($cpt, 'FLACSO_Price_Table_Repository::linked_uses') !== false, 'debe mostrar y proteger los usos de la tabla');
 price_table_editor_assert(
     strpos($cpt, 'FLACSO_OFERTA_ACADEMICA_URL .') === false && strpos($cpt, 'plugin_dir_url(__DIR__)') !== false,
-    'los assets del editor deben resolverse desde el módulo: FLACSO_OFERTA_ACADEMICA_URL es la raíz del plugin'
+    'los assets del editor deben resolverse desde el módulo con plugin_dir_url(__DIR__)'
 );
 price_table_editor_assert(stripos($cpt, 'aranceles') === false, 'la interfaz debe hablar de tablas de precios, no de aranceles');
 

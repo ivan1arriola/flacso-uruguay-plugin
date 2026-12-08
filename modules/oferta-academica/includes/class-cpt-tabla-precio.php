@@ -737,7 +737,7 @@ class CPT_Tabla_Precio {
             return;
         }
 
-        // FLACSO_OFERTA_ACADEMICA_URL apunta a la raíz del plugin; los assets viven en el módulo.
+        // Los assets viven en el módulo.
         $module_path = dirname(__DIR__) . '/';
         $module_url = plugin_dir_url(__DIR__);
         $css = 'assets/css/tabla-precio-admin.css';
