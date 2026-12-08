@@ -102,6 +102,8 @@ final class FLACSO_Oferta_Academica {
             'perfil_egreso_html' => ['type' => 'string', 'sanitize_callback' => 'wp_kses_post'],
             'requisitos_egreso_html' => ['type' => 'string', 'sanitize_callback' => 'wp_kses_post'],
             'titulos_certificaciones_html' => ['type' => 'string', 'sanitize_callback' => 'wp_kses_post'],
+            'titulo_otorgado' => ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field'],
+            'titulacion_manual' => ['type' => 'boolean', 'sanitize_callback' => 'rest_sanitize_boolean'],
             'menciones' => ['type' => 'array', 'sanitize_callback' => [self::class, 'sanitize_text_list']],
             'orientaciones' => ['type' => 'array', 'sanitize_callback' => [self::class, 'sanitize_text_list']],
             'titulos_intermedios' => ['type' => 'array', 'sanitize_callback' => [self::class, 'sanitize_intermediate_titles_meta']],
@@ -236,6 +238,49 @@ final class FLACSO_Oferta_Academica {
             $seen[$target_id] = true;
         }
         return $result;
+    }
+
+    /** Texto público de "Título y certificación": plantilla, o el HTML escrito a mano. */
+    public static function titulacion_html(int $id): string {
+        if (rest_sanitize_boolean(get_post_meta($id, 'titulacion_manual', true))) {
+            return wp_kses_post((string) get_post_meta($id, 'titulos_certificaciones_html', true));
+        }
+
+        $name = self::awarded_title($id);
+        if ($name === '') {
+            return '';
+        }
+        $title = '<strong>' . esc_html($name) . '</strong>';
+        $mentions = array_map('esc_html', self::sanitize_text_list(get_post_meta($id, 'menciones', true)));
+        if (count($mentions) > 1) {
+            $html = '<p>Según lo cursado, las personas egresadas reciben el título de ' . $title . ' con mención en:</p>'
+                . '<ul><li>' . implode('</li><li>', $mentions) . '</li></ul>';
+        } else {
+            $html = '<p>Las personas egresadas reciben el título de ' . $title
+                . ($mentions ? ' con mención en ' . $mentions[0] : '') . '.</p>';
+        }
+
+        $intermediate = [];
+        foreach (self::sanitize_intermediate_titles(get_post_meta($id, 'titulos_intermedios', true), $id) as $item) {
+            $target_id = $item['oferta_id'];
+            $url = get_post_status($target_id) === 'publish' ? get_permalink($target_id) : '';
+            if (!$url) {
+                continue;
+            }
+            $intermediate[] = '<a href="' . esc_url($url) . '">' . esc_html(self::awarded_title($target_id)) . '</a>'
+                . ($item['menciones'] ? ' con mención en ' . implode(', ', array_map('esc_html', $item['menciones'])) : '');
+        }
+        if (count($intermediate) > 1) {
+            $html .= '<p>Títulos intermedios:</p><ul><li>' . implode('</li><li>', $intermediate) . '</li></ul>';
+        } elseif ($intermediate) {
+            $html .= '<p>Título intermedio: ' . $intermediate[0] . '.</p>';
+        }
+        return $html;
+    }
+
+    private static function awarded_title(int $id): string {
+        $title = trim((string) get_post_meta($id, 'titulo_otorgado', true));
+        return $title !== '' ? $title : trim((string) (get_post($id)->post_title ?? ''));
     }
 
     /** Correos de la Oferta Académica (multivaluado); ver FLACSO_Notification_Emails. */

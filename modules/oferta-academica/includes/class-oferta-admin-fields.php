@@ -204,6 +204,16 @@ final class FLACSO_Oferta_Admin_Fields {
             <?php self::section_end(); ?>
 
             <?php self::section_start($post->ID, 'titulacion-financiacion', __('Titulación', 'flacso-uruguay'), __('Resultados formales de la formación y condiciones institucionales asociadas.', 'flacso-uruguay'), $sections['certification'], 'dashicons-awards'); ?>
+            <div class="flacso-oferta-grid">
+                <?php self::text_field($post->ID, 'titulo_otorgado', __('Título que otorga', 'flacso-uruguay'), 'text', true, __('Si queda vacío se usa el nombre de la oferta.', 'flacso-uruguay')); ?>
+            </div>
+            <div class="flacso-oferta-titulacion-preview">
+                <strong><?php esc_html_e('Así se va a ver en la página', 'flacso-uruguay'); ?></strong>
+                <?php echo FLACSO_Oferta_Academica::titulacion_html($post->ID); // Ya escapado. ?>
+                <p class="description"><?php esc_html_e('La vista previa se actualiza al guardar.', 'flacso-uruguay'); ?></p>
+            </div>
+            <input type="checkbox" id="flacso_oferta_titulacion_manual" name="flacso_oferta[titulacion_manual]" value="1" <?php checked(rest_sanitize_boolean(self::meta($post->ID, 'titulacion_manual', false))); ?>>
+            <label for="flacso_oferta_titulacion_manual"><?php esc_html_e('Escribir este texto a mano (no usa la plantilla)', 'flacso-uruguay'); ?></label>
             <?php self::rich_editor($post->ID, 'titulos_certificaciones_html', __('Títulos y certificaciones', 'flacso-uruguay')); ?>
             <?php self::section_end(); ?>
 
@@ -296,6 +306,10 @@ final class FLACSO_Oferta_Admin_Fields {
             $has_value = $key === FLACSO_Oferta_Academica::META_PROGRAM_ID
                 ? absint($value) > 0
                 : (is_array($value) ? !empty($value) : trim(wp_strip_all_tags((string) $value)) !== '');
+            // Sin texto manual, la plantilla siempre genera la titulación.
+            if ($key === 'titulos_certificaciones_html' && !rest_sanitize_boolean(self::meta($post_id, 'titulacion_manual', false))) {
+                $has_value = true;
+            }
             if ($has_value) {
                 $completed++;
             }
@@ -481,6 +495,7 @@ final class FLACSO_Oferta_Admin_Fields {
             'perfil_egreso_html' => 'wp_kses_post',
             'requisitos_egreso_html' => 'wp_kses_post',
             'titulos_certificaciones_html' => 'wp_kses_post',
+            'titulo_otorgado' => 'sanitize_text_field',
             'malla_curricular' => 'esc_url_raw',
         ];
 
@@ -573,7 +588,7 @@ final class FLACSO_Oferta_Admin_Fields {
             }
         }
 
-        foreach (['reconocido_mec', 'reconocimiento_internacional', 'reconocimiento_red_flacso', 'convenio_iin_oea'] as $key) {
+        foreach (['reconocido_mec', 'reconocimiento_internacional', 'reconocimiento_red_flacso', 'convenio_iin_oea', 'titulacion_manual'] as $key) {
             update_post_meta($post_id, $key, !empty($data[$key]));
         }
 
@@ -644,6 +659,10 @@ final class FLACSO_Oferta_Admin_Fields {
             .flacso-oferta-editor > label { display:block; margin-bottom:6px; }
             .flacso-oferta-editor > .description { margin:0 0 8px; }
             .flacso-oferta-editor .wp-editor-wrap { border-radius:4px; overflow:hidden; }
+            .flacso-oferta-titulacion-preview { margin:16px 0; padding:12px 14px; border:1px solid #dcdcde; border-radius:6px; background:#fafafa; }
+            .flacso-oferta-titulacion-preview ul { list-style:disc; padding-left:20px; }
+            /* No usar display:none: TinyMCE necesita medir el editor al iniciar. */
+            #flacso_oferta_titulacion_manual:not(:checked) ~ .flacso-oferta-editor { visibility:hidden; height:0; margin:0; overflow:hidden; }
             .flacso-oferta-checks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:16px; }
             .flacso-oferta-checks label { display:flex; align-items:flex-start; gap:8px; padding:10px 12px; border:1px solid #dcdcde; border-radius:6px; background:#fafafa; }
             .flacso-oferta-checks input { margin-top:1px; }
