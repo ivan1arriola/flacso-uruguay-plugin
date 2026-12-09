@@ -770,6 +770,18 @@ function flacso_consultas_render_form( $attributes = array() ) {
 
 			const valid = field.checkValidity();
 			$(field).toggleClass('is-invalid', !valid).toggleClass('is-valid', valid && Boolean(field.value));
+
+			// El lector de pantalla necesita el estado y el mensaje en el propio campo, no solo el borde rojo.
+			const feedback = $(field).siblings('.invalid-feedback')[0];
+			if (feedback) {
+				feedback.id = feedback.id || field.id + '-error';
+				field.setAttribute('aria-invalid', valid ? 'false' : 'true');
+				if (!valid) {
+					field.setAttribute('aria-describedby', feedback.id);
+				} else if (field.getAttribute('aria-describedby') === feedback.id) {
+					field.removeAttribute('aria-describedby');
+				}
+			}
 			return valid;
 		};
 
@@ -1003,7 +1015,7 @@ const selectedOfferLabels = $form.find('[name="selected_offers[]"]:checked').map
 	}
 	.flacso-consultas-formulario .form-control,
 	.flacso-consultas-formulario .form-select {
-		border: 1px solid var(--global-palette6);
+		border: 1px solid var(--global-palette5);
 		border-radius: 10px;
 		font-size: .95rem;
 		transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
