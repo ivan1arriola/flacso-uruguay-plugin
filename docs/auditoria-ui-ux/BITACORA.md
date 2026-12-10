@@ -43,6 +43,9 @@ Antes de empezar, leer también `HALLAZGOS.md` (estado de cada hallazgo) y `GUIA
 | B-0051 | 2026-11-23 | Auditoría del plan maestro, las bitácoras y los contratos entre repositorios | [Entrada B-0051](bitacora/B-0051-auditoria-documental.md) |
 | B-0052 | 2026-11-24 | Plan maestro v9 en el repositorio y rediseño de «Más información» | [Entrada B-0052](bitacora/B-0052-plan-v9-y-mas-informacion.md) |
 | B-0053 | 2026-11-24 | Lotes L13, L14 y L16, E2 fusionado y regla de reserva de lotes | [Entrada B-0053](bitacora/B-0053-lotes-l13-l14-l16-y-reserva.md) |
+| B-0054 | 2026-12-09 | CTA de portada y ofertas desde la paleta Kadence | [Entrada B-0054](bitacora/B-0054-cta-colors-from-kadence.md) |
+| B-0055 | 2026-12-10 | Merge del tema y despliegue bloqueado por SSH | [Entrada B-0055](bitacora/B-0055-merge-tema-y-despliegue-bloqueado.md) |
+| B-0056 | 2026-12-10 | Despliegue manual del tema por SSH | [Entrada B-0056](bitacora/B-0056-despliegue-manual-tema-ssh.md) |
 
 ## Formato de entrada
 

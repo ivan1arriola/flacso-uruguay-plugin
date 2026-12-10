@@ -1,0 +1,11 @@
+## B-0055 · 2026-12-10 · Merge del tema y despliegue bloqueado por SSH
+- Actor: Copilot SDK en VS Code (coordinación, implementación y verificación) · Tier: T3 · Modelo: no expuesto por runtime
+- Tarea / alcance: publicar la corrección de colores configurables para los CTA y desplegar el tema hijo de Kadence en producción; documentar el resultado en el plugin.
+- Modo: escritura (tema: `fix/cta-colors-from-palette`, PR #144; documentación: `docs/b0054-cta-colors`, PR #134)
+- Resultado:
+  - El PR #144 se fusionó por squash en `main` (`4575f724cb5d526429040dafaec5a3e8e12f8996`) después de pasar Validate theme, PHPCS, PHPStan 8.3/8.5 y gitleaks.
+  - El workflow de despliegue `48470646537` falló en «Upload triggering commit to remote staging» con `Permission denied (publickey)`. No llegó a activar archivos ni ejecutar el smoke test de WordPress; no se modificó el servidor.
+  - Una lectura pública de `style.css` respondió HTTP 200 y mostró la versión `1.1.54.604`, no la esperada `1.1.54.605`: el cambio no está desplegado. El PR documental #134 sigue abierto; sus verificaciones pasaron y el agente no lo fusionó, conforme a `AGENTS.md` del plugin.
+- Hallazgos: H-B01, H-B02, H-B04 y H-E01 siguen parciales; la corrección está en `main` del tema, pero la producción aún no la recibió. No se actualizó el estado global en `HALLAZGOS.md`.
+- Verificación: checks de CI del PR #144 en verde; `gh run view 48470646537 --log-failed` confirmó el rechazo de la clave SSH; GET público a `https://flacso.edu.uy/wp-content/themes/kadence-child-flacso/style.css` confirmó `Version: 1.1.54.604`. La prueba de vista no se ejecutó: el servicio Playwright no tiene Playwright instalado.
+- Pendiente / siguiente paso: corregir la clave SSH de despliegue en GitHub Actions y volver a ejecutar el workflow; verificar la versión instalada y la vista pública después de un despliegue exitoso. Retirar el CSS adicional publicado después de confirmar que el tema nuevo está activo. WCAG 2.2 AA del sitio completo sigue pendiente.
