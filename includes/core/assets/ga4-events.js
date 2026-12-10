@@ -13,23 +13,7 @@
     var ATTRIBUTION_KEY = "flacso_campaign_attribution";
     var ATTRIBUTION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
-    // localStorage {data, exp} vigente; si no, formato viejo (objeto plano) de sessionStorage.
-    function readAttribution() {
-        try {
-            var saved = JSON.parse(window.localStorage.getItem(ATTRIBUTION_KEY) || "null");
-            if (saved && saved.exp > Date.now() && saved.data && typeof saved.data === "object") {
-                return saved.data;
-            }
-        } catch (error) {}
-        try {
-            var legacy = JSON.parse(window.sessionStorage.getItem(ATTRIBUTION_KEY) || "null");
-            if (legacy && typeof legacy === "object") {
-                return legacy;
-            }
-        } catch (error) {}
-        return {};
-    }
-
+    // Solo guarda: lo lee el formulario (modules/formularios/includes/helpers.php). Los links los decora utm-links.js.
     function captureCampaignAttribution() {
         try {
             var url = new URL(window.location.href);
@@ -187,25 +171,21 @@
         });
     }
 
-    function trackPreinscriptionClick(link) {
-        trackGA4("preinscripcion_click", {
-            event_category: "preinscripcion",
-            event_label: getLinkText(link),
-            destination_url: link.href
-        });
-    }
-
-    function appendCampaignAttribution(link) {
-        try {
-            var stored = readAttribution();
-            var destination = new URL(link.href, window.location.href);
-            campaignAttributionKeys.forEach(function (key) {
-                if (!destination.searchParams.has(key) && safeText(stored[key])) {
-                    destination.searchParams.set(key, safeText(stored[key]));
-                }
-            });
-            link.href = destination.toString();
-        } catch (error) {}
+    // El espejo InitiateCheckout de meta-tracking.js ya envía begin_checkout; esto cubre Meta desactivado.
+    function trackBeginCheckoutFallback(el) {
+        var offerType = el.getAttribute("data-flacso-offer-type") || "oferta";
+        var offerCode = el.getAttribute("data-flacso-offer-code") || "";
+        var params = {
+            content_name: el.getAttribute("data-flacso-offer-name") || document.title,
+            offer_type: offerType,
+            content_category: offerType === "seminario" ? "seminario" : "oferta_academica",
+            offer_code: offerCode,
+            cta_placement: el.getAttribute("data-flacso-cta-placement") || "sin_ubicacion"
+        };
+        if (offerCode) {
+            params.content_ids = [offerCode];
+        }
+        trackGA4("begin_checkout", params);
     }
 
     function trackFormStart(form) {
@@ -277,9 +257,8 @@
             trackContactClick(link);
         }
 
-        if (link.hasAttribute("data-flacso-preinscription-cta") || /\/preinscripcion\/?(?:[?#].*)?$/i.test(link.pathname || "") || link.href.indexOf("/preinscripcion/") !== -1) {
-            appendCampaignAttribution(link);
-            trackPreinscriptionClick(link);
+        if (link.hasAttribute("data-flacso-preinscription-cta") && typeof window.flacsoMetaTrack !== "function") {
+            trackBeginCheckoutFallback(link);
         }
     }, true);
 

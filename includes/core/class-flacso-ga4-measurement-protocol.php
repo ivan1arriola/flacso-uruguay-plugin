@@ -4,7 +4,7 @@
  * (bloqueadores, navegadores integrados de Instagram y Facebook, cierre de pestaña).
  *
  * Se activa solo si están definidas FLACSO_GA4_MEASUREMENT_ID y FLACSO_GA4_API_SECRET
- * (wp-config.php) o si el filtro `flacso_ga4_mp_settings` las devuelve. El secreto
+ * (wp-config.php, tienen prioridad) o guardadas en Integraciones, o si el filtro `flacso_ga4_mp_settings` las devuelve. El secreto
  * nunca se guarda en el repositorio.
  */
 if (!defined('ABSPATH')) {
@@ -26,8 +26,8 @@ class FLACSO_GA4_Measurement_Protocol {
 
     public static function settings(): array {
         $settings = [
-            'measurement_id' => defined('FLACSO_GA4_MEASUREMENT_ID') ? (string) FLACSO_GA4_MEASUREMENT_ID : '',
-            'api_secret' => defined('FLACSO_GA4_API_SECRET') ? (string) FLACSO_GA4_API_SECRET : '',
+            'measurement_id' => defined('FLACSO_GA4_MEASUREMENT_ID') ? (string) FLACSO_GA4_MEASUREMENT_ID : (function_exists('get_option') ? (string) get_option('flacso_ga4_measurement_id', '') : ''),
+            'api_secret' => defined('FLACSO_GA4_API_SECRET') ? (string) FLACSO_GA4_API_SECRET : (function_exists('get_option') ? (string) get_option('flacso_ga4_api_secret', '') : ''),
         ];
         if (function_exists('apply_filters')) {
             $settings = (array) apply_filters('flacso_ga4_mp_settings', $settings);

@@ -155,6 +155,34 @@ function flacso_consultas_offer_code( $post_id ) {
 	return class_exists( 'FLACSO_Inquiry_Tag_Factory' ) ? FLACSO_Inquiry_Tag_Factory::slug( $abbr ) : strtolower( $abbr );
 }
 
+/** Código de seguimiento GA4/Meta de una oferta o seminario; igual a mauticTargetCode del portal de preinscripciones. */
+function flacso_tracking_offer_code( $post_id ): string {
+	$post_id = (int) $post_id;
+	$type    = get_post_type( $post_id );
+	if ( 'oferta-academica' === $type ) {
+		$code = flacso_consultas_offer_code( $post_id );
+		if ( '' !== $code ) {
+			return $code;
+		}
+		$name = (string) get_post_field( 'post_name', $post_id );
+	} elseif ( 'seminario' === $type ) {
+		$name = (string) get_the_title( $post_id );
+	} else {
+		return '';
+	}
+	return class_exists( 'FLACSO_Inquiry_Tag_Factory' ) ? FLACSO_Inquiry_Tag_Factory::slug( $name ) : strtolower( sanitize_title( $name ) );
+}
+
+/** Atributos data-* que leen meta-tracking.js y ga4-events.js en el CTA de preinscripción (ya escapados). */
+function flacso_tracking_cta_attrs( $post_id, string $placement ): string {
+	return sprintf(
+		' data-flacso-offer-name="%s" data-flacso-offer-type="oferta" data-flacso-offer-code="%s" data-flacso-cta-placement="%s"',
+		esc_attr( get_the_title( (int) $post_id ) ),
+		esc_attr( flacso_tracking_offer_code( $post_id ) ),
+		esc_attr( $placement )
+	);
+}
+
 function flacso_consultas_normalize_offer_ids( $offer_ids ) {
 	if ( ! is_array( $offer_ids ) ) {
 		return array();
@@ -597,8 +625,7 @@ function flacso_consultas_render_form( $attributes = array() ) {
 		   href="<?php echo esc_url( $preinsc_btn_url ); ?>"
 		   data-flacso-preinscription-cta="1"
 		   class="btn btn-preinsc btn-lg rounded-pill py-3 fw-bold"
-		   aria-label="Ir a Preinscripción"
-		   onclick="if(typeof window.flacsoMetaTrack === 'function'){ window.flacsoMetaTrack('InitiateCheckout', { content_name: '<?php echo esc_js($titulo_posgrado); ?>', content_category: 'oferta_academica'<?php $oc = flacso_consultas_offer_code($id_pagina); if ($oc !== '') { echo ", offer_code: '" . esc_js($oc) . "', content_ids: ['" . esc_js($oc) . "']"; } ?> }); }">
+		   aria-label="Ir a Preinscripción"<?php echo flacso_tracking_cta_attrs( $id_pagina, 'formulario_consulta' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado en el helper. ?>>
 		   <i class="bi bi-stars me-2" aria-hidden="true"></i>
 		   Preinscripción
 		</a>
@@ -1227,8 +1254,7 @@ function flacso_consultas_render_preinscripcion_button() {
 			href="<?php echo esc_url( $href_preinscripcion ); ?>"
 			data-flacso-preinscription-cta="1"
 			class="btn btn-preinsc btn-lg rounded-pill py-3 fw-bold flacso-preinsc-standalone"
-			aria-label="Ir a Preinscripción"
-			onclick="if(typeof window.flacsoMetaTrack === 'function'){ window.flacsoMetaTrack('InitiateCheckout', { content_name: '<?php echo esc_js(get_the_title($id_pagina)); ?>', content_category: 'oferta_academica'<?php $oc = flacso_consultas_offer_code($id_pagina); if ($oc !== '') { echo ", offer_code: '" . esc_js($oc) . "', content_ids: ['" . esc_js($oc) . "']"; } ?> }); }">
+			aria-label="Ir a Preinscripción"<?php echo flacso_tracking_cta_attrs( $id_pagina, 'shortcode' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado en el helper. ?>>
 			<i class="bi bi-stars me-2" aria-hidden="true"></i>
 			Preinscripción
 		</a>
@@ -1730,7 +1756,7 @@ function flacso_render_gracias_virtual() {
                                                 <nav class="flacso-gracias-buttons" aria-label="Acciones posteriores">
                                                         <?php $preinsc_gracias = ( $tipo === 'solicitud_informacion' && $pid && get_post_type( $pid ) === 'oferta-academica' ) ? flacso_consultas_open_preinscription_url( $pid ) : ''; ?>
                                                         <?php if ( $preinsc_gracias !== '' ) : ?>
-                                                        <a class="flacso-gracias-btn flacso-gracias-btn--primary" data-flacso-preinscription-cta="1" href="<?php echo esc_url( $preinsc_gracias ); ?>">
+                                                        <a class="flacso-gracias-btn flacso-gracias-btn--primary" data-flacso-preinscription-cta="1"<?php echo flacso_tracking_cta_attrs( $pid, 'gracias' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escapado en el helper. ?> href="<?php echo esc_url( $preinsc_gracias ); ?>">
                                                         	<span class="flacso-gracias-btn__text"><strong>Preinscribirme</strong></span>
                                                         </a>
                                                         <?php endif; ?>

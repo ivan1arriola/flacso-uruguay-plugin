@@ -31,7 +31,12 @@ class FLACSO_Legacy_Redirects {
                 $redirect_url = $base_url . '/seminario/' . $slug . '/';
             }
             
-            wp_redirect($redirect_url, 301);
+            $query = (string) ($_SERVER['QUERY_STRING'] ?? '');
+            if ($query !== '') {
+                $redirect_url .= '?' . $query;
+            }
+
+            wp_redirect($redirect_url, 301); // phpcs:ignore WordPress.Security.SafeRedirect -- destino fijo propio; wp_redirect sanea el valor.
             exit;
         }
     }

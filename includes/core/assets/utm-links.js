@@ -3,7 +3,7 @@
 
   var cfg = window.flacsoUtmConfig || {};
   var FORM_HOST = cfg.formHost || 'preinscripciones.flacso.edu.uy';
-  var KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'fbclid'];
+  var KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'fbclid', 'gclid', 'gbraid', 'wbraid'];
   var STORE_KEY = 'flacso_utm';
   var TTL_MS = 30 * 24 * 60 * 60 * 1000; // La campaña que trajo a la persona vale 30 días.
 

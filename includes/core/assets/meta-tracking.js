@@ -67,6 +67,11 @@
             parts.push("Secure");
         }
 
+        // Compartida con preinscripciones.flacso.edu.uy.
+        if (/(^|\.)flacso\.edu\.uy$/.test(window.location.hostname)) {
+            parts.push("domain=.flacso.edu.uy");
+        }
+
         if (typeof maxAgeSeconds === "number" && maxAgeSeconds > 0) {
             parts.push("max-age=" + String(Math.round(maxAgeSeconds)));
         }
@@ -494,9 +499,17 @@
         }
     }
 
+    var sectionViewMap = {
+        PreciosSectionView: "precios",
+        CalendarioAcademicoSectionView: "calendario",
+        MallaCurricularSectionView: "malla",
+        seminario_information_view: "informacion",
+        seminario_price_view: "precios"
+    };
+
     function trackGA4Equivalent(eventType, eventName, params) {
         var normalizedName = String(eventName || "");
-        // Site Kit ya manda page_view a GA4.
+        // El page_view de GA4 sale de la etiqueta base (Rank Math).
         if (normalizedName === "PageView") {
             return;
         }
@@ -516,6 +529,9 @@
             ga4Name = "submit_application";
         } else if (normalizedName === "InitiateCheckout") {
             ga4Name = "begin_checkout";
+        } else if (sectionViewMap[normalizedName]) {
+            ga4Name = "view_offer_section";
+            payload.section = sectionViewMap[normalizedName];
         } else if (normalizedName === "OfertaAcademicaClick") {
             ga4Name = "select_item";
         } else if (normalizedName === "ConvenioClick") {
@@ -614,6 +630,36 @@
     window.flacsoMetaTrackCustom = function (eventName, params, options) {
         return track("trackCustom", eventName, params, options);
     };
+
+    // CTA de preinscripción: un solo listener delegado; los data-* los pone el servidor.
+    if (document && typeof document.addEventListener === "function") {
+        document.addEventListener("click", function (event) {
+            var el = event.target && typeof event.target.closest === "function" ? event.target.closest("[data-flacso-preinscription-cta]") : null;
+            var now = nowTs();
+            var offerType;
+            var offerCode;
+            var params;
+
+            if (!el || (el.__flacsoCtaAt && now - el.__flacsoCtaAt < 1000)) {
+                return;
+            }
+            el.__flacsoCtaAt = now;
+
+            offerType = el.getAttribute("data-flacso-offer-type") || "oferta";
+            offerCode = el.getAttribute("data-flacso-offer-code") || "";
+            params = {
+                content_name: el.getAttribute("data-flacso-offer-name") || document.title,
+                offer_type: offerType,
+                content_category: offerType === "seminario" ? "seminario" : "oferta_academica",
+                offer_code: offerCode,
+                cta_placement: el.getAttribute("data-flacso-cta-placement") || "sin_ubicacion"
+            };
+            if (offerCode) {
+                params.content_ids = [offerCode];
+            }
+            track("track", "InitiateCheckout", params);
+        }, true);
+    }
 
     if (typeof window.addEventListener === "function") {
         window.addEventListener("online", flushPendingServerEvents);

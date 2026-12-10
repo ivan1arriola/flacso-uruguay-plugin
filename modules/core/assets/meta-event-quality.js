@@ -12,6 +12,8 @@
     function setCookie(name, value, maxAgeSeconds) {
         var parts = [name + "=" + encodeURIComponent(value), "path=/", "SameSite=Lax"];
         if (window.location.protocol === "https:") parts.push("Secure");
+        // Compartida con preinscripciones.flacso.edu.uy.
+        if (/(^|\.)flacso\.edu\.uy$/.test(window.location.hostname)) parts.push("domain=.flacso.edu.uy");
         if (maxAgeSeconds) parts.push("max-age=" + String(maxAgeSeconds));
         document.cookie = parts.join("; ");
     }

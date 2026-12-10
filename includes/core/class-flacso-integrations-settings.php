@@ -34,6 +34,8 @@ class FLACSO_Integrations_Settings {
     private const OPTION_META_TEST_EVENT_CODE = 'flacso_meta_test_event_code';
     private const OPTION_META_TRACK_PAGEVIEW = 'flacso_meta_track_pageview';
     private const OPTION_META_LAST_TEST_RESULT = 'flacso_meta_last_test_result';
+    private const OPTION_GA4_MEASUREMENT_ID = 'flacso_ga4_measurement_id';
+    private const OPTION_GA4_API_SECRET = 'flacso_ga4_api_secret';
     private const OPTION_USD_EXCHANGE_RATE = 'flacso_usd_exchange_rate';
 
     public static function init(): void {
@@ -87,6 +89,16 @@ class FLACSO_Integrations_Settings {
             'sanitize_callback' => 'sanitize_text_field',
             'default' => '',
         ]);
+        register_setting(self::SETTINGS_GROUP, self::OPTION_GA4_MEASUREMENT_ID, [
+            'type' => 'string',
+            'sanitize_callback' => [self::class, 'sanitize_ga4_measurement_id'],
+            'default' => '',
+        ]);
+        register_setting(self::SETTINGS_GROUP, self::OPTION_GA4_API_SECRET, [
+            'type' => 'string',
+            'sanitize_callback' => [self::class, 'sanitize_ga4_api_secret'],
+            'default' => '',
+        ]);
         register_setting(self::SETTINGS_GROUP, self::OPTION_META_TEST_EVENT_CODE, [
             'type' => 'string',
             'sanitize_callback' => 'sanitize_text_field',
@@ -122,6 +134,61 @@ class FLACSO_Integrations_Settings {
 
     public static function sanitize_meta_pixel_id($value): string {
         return preg_replace('/[^0-9]/', '', (string) $value) ?: '';
+    }
+
+    public static function sanitize_ga4_measurement_id($value): string {
+        $previous = (string) get_option(self::OPTION_GA4_MEASUREMENT_ID, '');
+        if ($value === null) {
+            return $previous;
+        }
+        $value = strtoupper(trim((string) $value));
+        if ($value !== '' && !preg_match('/^G-[A-Z0-9]{6,20}$/', $value)) {
+            add_settings_error(self::OPTION_GA4_MEASUREMENT_ID, 'flacso_ga4_measurement_id', __('El ID de medición de GA4 debe tener el formato G-XXXXXXXXXX. Se conservó el valor anterior.', 'flacso-uruguay'));
+            return $previous;
+        }
+        return $value;
+    }
+
+    /** Un envío vacío conserva el secreto guardado (el campo nunca se rellena con él). */
+    public static function sanitize_ga4_api_secret($value): string {
+        $value = preg_replace('/[^A-Za-z0-9_\-]/', '', trim((string) $value));
+        return $value !== '' ? $value : (string) get_option(self::OPTION_GA4_API_SECRET, '');
+    }
+
+    private static function render_ga4_section(): void {
+        $has_secret = (string) get_option(self::OPTION_GA4_API_SECRET, '') !== '';
+        ?>
+        <h3><?php esc_html_e('Google Analytics 4 (Measurement Protocol)', 'flacso-uruguay'); ?></h3>
+        <?php if (defined('FLACSO_GA4_MEASUREMENT_ID') || defined('FLACSO_GA4_API_SECRET')) : ?>
+            <p class="flacso-integrations-help"><?php esc_html_e('Hay constantes definidas en wp-config.php: tienen prioridad sobre este panel.', 'flacso-uruguay'); ?></p>
+        <?php endif; ?>
+        <?php
+        self::render_input_field(
+            self::OPTION_GA4_MEASUREMENT_ID,
+            __('GA4 Measurement ID', 'flacso-uruguay'),
+            'text',
+            'G-XXXXXXXXXX',
+            __('Envía Lead y SubmitApplication a GA4 desde el servidor. Requiere también el API secret.', 'flacso-uruguay')
+        );
+        if ($has_secret) :
+            ?>
+            <div class="flacso-integrations-field">
+                <label><?php esc_html_e('GA4 API secret', 'flacso-uruguay'); ?></label>
+                <details>
+                    <summary><?php esc_html_e('Configurado · Reemplazar', 'flacso-uruguay'); ?></summary>
+                    <input id="<?php echo esc_attr(self::OPTION_GA4_API_SECRET); ?>" name="<?php echo esc_attr(self::OPTION_GA4_API_SECRET); ?>" type="password" class="regular-text code" value="" autocomplete="new-password" spellcheck="false" />
+                    <p class="flacso-integrations-help"><?php esc_html_e('Al guardar un valor nuevo se sobrescribe el actual. Si lo dejás vacío, se conserva.', 'flacso-uruguay'); ?></p>
+                </details>
+            </div>
+            <?php
+        else :
+            ?>
+            <div class="flacso-integrations-field">
+                <label for="<?php echo esc_attr(self::OPTION_GA4_API_SECRET); ?>"><?php esc_html_e('GA4 API secret', 'flacso-uruguay'); ?></label>
+                <input id="<?php echo esc_attr(self::OPTION_GA4_API_SECRET); ?>" name="<?php echo esc_attr(self::OPTION_GA4_API_SECRET); ?>" type="password" class="regular-text code" value="" autocomplete="new-password" spellcheck="false" />
+            </div>
+            <?php
+        endif;
     }
 
     public static function get_mailjet_settings(): array {
@@ -1289,6 +1356,7 @@ class FLACSO_Integrations_Settings {
                     'EAAG...',
                     __('Token usado por WordPress para enviar eventos server-side al endpoint de Conversions API.', 'flacso-uruguay')
                 );
+                self::render_ga4_section();
                 self::render_input_field(
                     self::OPTION_META_TEST_EVENT_CODE,
                     __('Meta Test Event Code', 'flacso-uruguay'),
