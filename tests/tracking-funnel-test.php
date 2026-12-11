@@ -35,4 +35,8 @@ foreach (['formulario_consulta', 'shortcode', 'gracias'] as $placement) {
 
 $redirect = file_get_contents($root . '/includes/core/class-flacso-legacy-redirects.php');
 tracking_assert(strpos($redirect, "QUERY_STRING") !== false, 'el redirect conserva la query string');
+$metaPhp = file_get_contents($root . '/includes/core/class-flacso-meta-tracking.php');
+$metaJs = file_get_contents($root . '/includes/core/assets/meta-tracking.js');
+tracking_assert(strpos($metaPhp, 'fbq("set","autoConfig",false,') !== false && strpos($metaPhp, 'fbq("set","autoConfig",false,') < strpos($metaPhp, 'fbq("init",'), 'PHP: autoConfig false antes de init');
+tracking_assert(preg_match_all('/"autoConfig", false, config\.pixelId\);\s*(?:if \(fingerprint\) \{\s*)?window\.fbq\("init"/', $metaJs) === 2, 'JS: autoConfig false antes de cada init');
 echo "OK tracking funnel\n";

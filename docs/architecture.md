@@ -21,3 +21,10 @@
 Ver [modelo académico final](modelo-academico-final.md) para campos, relaciones e invariantes.
 
 Para puntos de entrada y pruebas, consultá la [guía técnica del plugin](desarrollo/plugin.md).
+
+## Medición (GA4 y Meta)
+- Plan completo entre sistemas: `ops/medicion/plan-de-medicion.md` (raíz del workspace, fuera del repo).
+- Este plugin es la única API de tracking de WordPress: `flacsoMetaTrackCustom`, `ga4-events.js`, CAPI y GA4 Measurement Protocol en servidor. GA4 lo carga Rank Math (G-38FYG8W6BQ); Site Kit está desactivado. Los eventos automáticos de Meta están apagados (`autoConfig` en falso).
+- Parámetros que envía: `offer_code` (slug de Mautic, de `flacso_tracking_offer_code()`), `offer_type`, `cta_placement`, `section`, `lead_type` y `form_type`.
+- Dimensiones personalizadas registradas en GA4 (propiedad 363767035, ámbito Evento, 2026-12-11): `offer_code` (Oferta), `offer_type` (Tipo de oferta), `cta_placement` (Ubicación del CTA), `section` (Sección), `error_code` (Código de error), `lead_type` (Tipo de consulta), `form_type` (Tipo de formulario).
+- Regla: un parámetro nuevo que se quiera ver en informes o leer por la Data API (`customEvent:<param>`) debe registrarse en GA4 → Administrar → Definiciones personalizadas (cuenta web@flacso.edu.uy, rol Editor). El registro no es retroactivo. No registrar identificadores únicos por evento (`event_id`, `flacso_event_id`).

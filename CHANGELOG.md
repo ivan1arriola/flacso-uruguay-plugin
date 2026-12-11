@@ -1,6 +1,7 @@
 ## Unreleased
 
 ### Cambios
+- Medición: se apagan los eventos automáticos de Meta (`autoConfig` en falso antes de cada `init` del píxel) y se documenta el plan de medición GA4 y Meta en `docs/architecture.md`.
 - La sección «Información práctica» de la carta pasa a un tipo de contenido propio: un ítem por texto, con ícono, orden y las ofertas donde se muestra. Una migración única crea los ítems a partir de los textos vigentes.
 - Retira la pantalla "Migraciones" de la Portada (`flacso-main-page-migrations`) y su acción de migración de bloques del banner de inscripciones, que ya no se usaban.
 - Retira el módulo legado `posgrados` (REST `flacso-posgrados/v1`, bloque `datos-posgrado`, metadatos de página y sincronización con docentes). El formulario de consultas y `/gracias` siguen en `main-page`.

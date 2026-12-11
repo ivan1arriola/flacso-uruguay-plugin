@@ -473,6 +473,8 @@
 
         if (!window.__flacsoMetaInitialized) {
             try {
+                // Apaga los eventos automáticos de Meta (SubscribedButtonClick): el plugin envía los suyos.
+                window.fbq("set", "autoConfig", false, config.pixelId);
                 if (fingerprint) {
                     window.fbq("init", config.pixelId, advancedMatching);
                     advancedMatchingFingerprint = fingerprint;
@@ -489,6 +491,7 @@
             try {
                 // Los valores se envían sin hash solo al SDK oficial; Meta Pixel
                 // los normaliza y aplica SHA-256 antes de transmitirlos.
+                window.fbq("set", "autoConfig", false, config.pixelId);
                 window.fbq("init", config.pixelId, advancedMatching);
                 advancedMatchingFingerprint = fingerprint;
             } catch (error) {
