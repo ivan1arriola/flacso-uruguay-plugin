@@ -39,4 +39,10 @@ $metaPhp = file_get_contents($root . '/includes/core/class-flacso-meta-tracking.
 $metaJs = file_get_contents($root . '/includes/core/assets/meta-tracking.js');
 tracking_assert(strpos($metaPhp, 'fbq("set","autoConfig",false,') !== false && strpos($metaPhp, 'fbq("set","autoConfig",false,') < strpos($metaPhp, 'fbq("init",'), 'PHP: autoConfig false antes de init');
 tracking_assert(preg_match_all('/"autoConfig", false, config\.pixelId\);\s*(?:if \(fingerprint\) \{\s*)?window\.fbq\("init"/', $metaJs) === 2, 'JS: autoConfig false antes de cada init');
+$ga4Js = file_get_contents($root . '/includes/core/assets/ga4-events.js');
+tracking_assert(strpos($metaJs, 'window.__flacsoOfferCtx = {') !== false && strpos($metaJs, '"view_item" && payload.offer_code') !== false, 'view_item guarda el contexto de oferta');
+tracking_assert(strpos($ga4Js, '"offer_scroll"') !== false && strpos($ga4Js, '[50, 90]') !== false && strpos($ga4Js, 'percent_scrolled') !== false, 'offer_scroll 50 y 90');
+tracking_assert(strpos($ga4Js, '{ passive: true }') !== false && strpos($ga4Js, 'removeEventListener("scroll"') !== false && strpos($ga4Js, 'requestAnimationFrame') !== false, 'offer_scroll pasivo, con rAF y se retira');
+tracking_assert(strpos($src, "flacsoTrackGA4('info_request_start'") !== false && strpos($src, "\$form.one('input.flacsoStart change.flacsoStart'") !== false, 'info_request_start una vez por formulario');
+tracking_assert(strpos($src, "form_type: 'consulta_oferta_academica', offer_type: ctx.offer_type") !== false, 'info_request_start usa el form_type del lead');
 echo "OK tracking funnel\n";

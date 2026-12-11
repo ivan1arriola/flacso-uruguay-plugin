@@ -212,6 +212,46 @@
         });
     }
 
+    // Solo en páginas de oferta/seminario (las que emiten view_item con offer_code); cada umbral una vez.
+    var offerScrollStarted = false;
+    function startOfferScroll() {
+        var ctx = window.__flacsoOfferCtx;
+        var pending = [50, 90];
+        var ticking = false;
+
+        if (offerScrollStarted || !ctx || !ctx.offer_code) {
+            return;
+        }
+        offerScrollStarted = true;
+
+        function check() {
+            ticking = false;
+            try {
+                var doc = document.documentElement;
+                var max = doc.scrollHeight - window.innerHeight;
+                var percent = max > 0 ? ((window.pageYOffset || doc.scrollTop) / max) * 100 : 0;
+                while (pending.length && percent >= pending[0]) {
+                    trackGA4("offer_scroll", { percent_scrolled: pending.shift(), offer_code: ctx.offer_code, offer_type: ctx.offer_type });
+                }
+                if (!pending.length) {
+                    window.removeEventListener("scroll", onScroll);
+                }
+            } catch (error) {}
+        }
+
+        function onScroll() {
+            if (!ticking) {
+                ticking = true;
+                window.requestAnimationFrame(check);
+            }
+        }
+
+        window.addEventListener("scroll", onScroll, { passive: true });
+    }
+
+    document.addEventListener("flacso:offer-view", startOfferScroll);
+    startOfferScroll();
+
     window.flacsoTrackGA4 = trackGA4;
 
     window.flacsoTrackGA4FormStep = function (stepName, params) {

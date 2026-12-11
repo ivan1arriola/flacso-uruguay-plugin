@@ -752,6 +752,15 @@ function flacso_consultas_render_form( $attributes = array() ) {
 			};
 
 		if ($form.length) {
+			// GA4 solo: primer cambio en cualquier campo, una vez por carga.
+			$form.one('input.flacsoStart change.flacsoStart', function() {
+				try {
+					const ctx = window.__flacsoOfferCtx || {};
+					if (typeof window.flacsoTrackGA4 === 'function') {
+						window.flacsoTrackGA4('info_request_start', Object.assign({ form_type: 'consulta_oferta_academica', offer_type: ctx.offer_type }, offerCodeParams().offer_code ? { offer_code: offerCodeParams().offer_code } : { offer_code: ctx.offer_code }));
+					}
+				} catch (e) {}
+			});
 			const formContainer = document.getElementById('form-consultas-container') || $form.get(0);
 
 			if (formContainer && 'IntersectionObserver' in window) {

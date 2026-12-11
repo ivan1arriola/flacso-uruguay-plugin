@@ -550,6 +550,14 @@
                 .replace(/^_+|_+$/g, "");
         }
 
+        // Contexto de la página de oferta/seminario para info_request_start y offer_scroll (ga4-events.js).
+        if (ga4Name === "view_item" && payload.offer_code) {
+            try {
+                window.__flacsoOfferCtx = { offer_code: payload.offer_code, offer_type: payload.offer_type };
+                document.dispatchEvent(new CustomEvent("flacso:offer-view"));
+            } catch (error) {}
+        }
+
         payload.meta_event_name = normalizedName;
         payload.meta_event_type = eventType;
 

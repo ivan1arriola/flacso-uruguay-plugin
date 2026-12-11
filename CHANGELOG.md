@@ -1,6 +1,7 @@
 ## Unreleased
 
 ### Cambios
+- Medición GA4: nuevos eventos `info_request_start` (primer cambio en el formulario de consulta) y `offer_scroll` (50 % y 90 % en páginas de oferta y seminario, parámetro `percent_scrolled`). Sin Meta.
 - Medición: se apagan los eventos automáticos de Meta (`autoConfig` en falso antes de cada `init` del píxel) y se documenta el plan de medición GA4 y Meta en `docs/architecture.md`.
 - La sección «Información práctica» de la carta pasa a un tipo de contenido propio: un ítem por texto, con ícono, orden y las ofertas donde se muestra. Una migración única crea los ítems a partir de los textos vigentes.
 - Retira la pantalla "Migraciones" de la Portada (`flacso-main-page-migrations`) y su acción de migración de bloques del banner de inscripciones, que ya no se usaban.
