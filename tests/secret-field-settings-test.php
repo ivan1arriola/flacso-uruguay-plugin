@@ -54,4 +54,32 @@ secret_assert(FLACSO_Integrations_Settings::sanitize_ga4_api_secret(' nuevo_1 ')
 
 // capi_enabled sigue dependiendo del token guardado.
 secret_assert(FLACSO_Integrations_Settings::get_meta_settings()['capi_enabled'] === true, 'capi_enabled con token');
+// Página Sistema: ningún secreto en el HTML; vacío conserva; nuevo reemplaza.
+function sanitize_text_field($v) { return trim((string) $v); }
+function current_user_can() { return true; }
+function settings_fields() {}
+function settings_errors() {}
+function submit_button() {}
+function checked() {}
+function esc_url_raw($v) { return $v; }
+class FLACSO_Telegram { const OPTION_BOT_TOKEN = 'flacso_telegram_bot_token'; const OPTION_CHAT_ID = 'flacso_telegram_chat_id'; }
+class FLACSO_Error_Notifier { const OPTION_EMAIL = 'flacso_error_email'; }
+class FLACSO_Admin_Menu { const OPTION = 'flacso_unified_menu'; }
+require_once $root . '/includes/core/class-flacso-system-settings.php';
+$sys = ['flacso_webhook_token' => 'WHtok-777', 'flacso_telegram_bot_token' => '123:TGsecret', 'fc_recaptcha_secret_key' => 'RCsecret-9'];
+$GLOBALS['opts'] = $sys;
+ob_start();
+FLACSO_System_Settings::render_page();
+$page = (string) ob_get_clean();
+foreach ($sys as $opt => $val) {
+    secret_assert(strpos($page, $val) === false, "Sistema: el HTML no contiene {$opt}");
+    secret_assert(strpos($page, 'name="' . $opt . '"') !== false, "Sistema: existe el input {$opt}");
+}
+secret_assert(substr_count($page, 'Configurado · Reemplazar') === 3, 'Sistema: tres secretos configurados');
+foreach ($sys as $opt => $val) {
+    secret_assert(FLACSO_Integrations_Settings::sanitize_secret_keep($opt, '') === $val, "{$opt} vacío conserva");
+    secret_assert(FLACSO_Integrations_Settings::sanitize_secret_keep($opt, null) === $val, "{$opt} null conserva");
+    secret_assert(FLACSO_Integrations_Settings::sanitize_secret_keep($opt, "  \n") === $val, "{$opt} espacios conserva");
+    secret_assert(FLACSO_Integrations_Settings::sanitize_secret_keep($opt, " nuevo ") === 'nuevo', "{$opt} nuevo reemplaza");
+}
 echo "OK secret fields\n";

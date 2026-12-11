@@ -10,7 +10,6 @@ class FLACSO_Integrations_Settings {
     private const SETTINGS_GROUP = 'flacso_integraciones_group';
 
     private const OPTION_CONSULTAS_WEBHOOK_URL = 'fc_consultas_webhook_url';
-    private const OPTION_UNIFIED_WEBHOOK_TOKEN = 'flacso_webhook_token';
     private const OPTION_INFO_REQUEST_WEBHOOK_URL = 'fc_oferta_webhook_url';
     private const OPTION_OFERTA_FLOTANTE_ENDPOINT = 'flacso_oferta_consulta_endpoint_url';
     private const OPTION_PREINSCRIPCIONES_WEBHOOK_URL = 'flacso_preinscripciones_webhook_url';
@@ -149,6 +148,12 @@ class FLACSO_Integrations_Settings {
         return $value;
     }
 
+    /** Genérico: recorta y, si el envío queda vacío, conserva el secreto guardado en $option_name. */
+    public static function sanitize_secret_keep(string $option_name, $value): string {
+        $value = trim((string) $value);
+        return $value !== '' ? $value : (string) get_option($option_name, '');
+    }
+
     /** Un envío vacío conserva el secreto guardado (el campo nunca se rellena con él). */
     public static function sanitize_ga4_api_secret($value): string {
         $value = preg_replace('/[^A-Za-z0-9_\-]/', '', trim((string) $value));
@@ -181,22 +186,23 @@ class FLACSO_Integrations_Settings {
     /**
      * Campo de secreto guardado: nunca imprime el valor. Con secreto guardado
      * muestra «Configurado · Reemplazar» y avisa que guardar uno nuevo sobrescribe.
+     * Con $label vacío no imprime etiqueta (la página que lo usa ya la tiene).
      */
-    private static function render_secret_field(string $option_name, string $label, string $placeholder = '', string $description = ''): void {
+    public static function render_secret_field(string $option_name, string $label, string $placeholder = '', string $description = ''): void {
         $has_secret = (string) get_option($option_name, '') !== '';
         $placeholder_attr = $placeholder !== '' && !$has_secret ? ' placeholder="' . esc_attr($placeholder) . '"' : '';
         $input = '<input id="' . esc_attr($option_name) . '" name="' . esc_attr($option_name) . '" type="password" class="regular-text code" value=""' . $placeholder_attr . ' autocomplete="new-password" spellcheck="false" />';
         ?>
         <div class="flacso-integrations-field">
             <?php if ($has_secret) : ?>
-                <label><?php echo esc_html($label); ?></label>
+                <?php if ($label !== '') : ?><label><?php echo esc_html($label); ?></label><?php endif; ?>
                 <details>
                     <summary><?php esc_html_e('Configurado · Reemplazar', 'flacso-uruguay'); ?></summary>
                     <?php echo $input; // phpcs:ignore WordPress.Security.EscapeOutput -- atributos escapados arriba. ?>
                     <p class="flacso-integrations-help"><?php esc_html_e('Al guardar un valor nuevo se sobrescribe el actual. Si lo dejás vacío, se conserva.', 'flacso-uruguay'); ?></p>
                 </details>
             <?php else : ?>
-                <label for="<?php echo esc_attr($option_name); ?>"><?php echo esc_html($label); ?></label>
+                <?php if ($label !== '') : ?><label for="<?php echo esc_attr($option_name); ?>"><?php echo esc_html($label); ?></label><?php endif; ?>
                 <?php echo $input; // phpcs:ignore WordPress.Security.EscapeOutput -- atributos escapados arriba. ?>
             <?php endif; ?>
             <?php if ($description !== '') : ?>
@@ -1252,32 +1258,6 @@ class FLACSO_Integrations_Settings {
                 });
             });
         </script>
-        <?php
-    }
-
-    private static function render_global_token_card(): void {
-        ?>
-        <div class="flacso-global-token-card">
-            <div class="flacso-global-token-header">
-                <span class="flacso-global-token-icon">🔑</span>
-                <div class="flacso-global-token-title-block">
-                    <h2><?php esc_html_e('Token de Autenticación Unificado', 'flacso-uruguay'); ?></h2>
-                    <p><?php esc_html_e('Este token es la credencial única que valida la comunicación segura entre WordPress y la aplicación Next.js (FLACSO Editor) para todas las integraciones (Más información, Ofertas y Charlas).', 'flacso-uruguay'); ?></p>
-                </div>
-            </div>
-            <div class="flacso-global-token-body">
-                <?php
-                self::render_input_field(
-                    self::OPTION_UNIFIED_WEBHOOK_TOKEN,
-                    __('Token de Acceso Global', 'flacso-uruguay'),
-                    'password',
-                    __('Pega el token unificado aquí (coincidente con FLACSO_WEBHOOK_TOKEN)', 'flacso-uruguay'),
-                    __('Se enviará automáticamente en las cabeceras (X-FLACSO-Webhook-Token) de todas las solicitudes de más información y de inscripción.', 'flacso-uruguay')
-                );
-                ?>
-                <span class="flacso-integrations-note">🔑 <?php esc_html_e('Variable esperada en Next.js: FLACSO_WEBHOOK_TOKEN', 'flacso-uruguay'); ?></span>
-            </div>
-        </div>
         <?php
     }
 

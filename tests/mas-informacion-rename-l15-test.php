@@ -26,8 +26,6 @@ $present = [
     'Avisar cada solicitud de más información por Telegram',
     'Solicitud de prueba',
     'Enviar solicitud de prueba',
-    '(Más información, Ofertas y Charlas)',
-    'de todas las solicitudes de más información y de inscripción.',
     'Formulario de más información',
     '"más información"',
     'Formulario de más información FLACSO',

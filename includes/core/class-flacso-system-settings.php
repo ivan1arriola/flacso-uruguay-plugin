@@ -52,7 +52,7 @@ final class FLACSO_System_Settings {
         ]);
         register_setting(self::SETTINGS_GROUP, self::OPTION_WEBHOOK_TOKEN, [
             'type' => 'string',
-            'sanitize_callback' => 'sanitize_text_field',
+            'sanitize_callback' => fn($value) => FLACSO_Integrations_Settings::sanitize_secret_keep(self::OPTION_WEBHOOK_TOKEN, sanitize_text_field((string) $value)),
             'default' => '',
         ]);
         register_setting(self::SETTINGS_GROUP, self::OPTION_PREINSCRIPCIONES_WEBHOOK_URL, [
@@ -62,7 +62,7 @@ final class FLACSO_System_Settings {
         ]);
         register_setting(self::SETTINGS_GROUP, self::OPTION_TELEGRAM_BOT_TOKEN, [
             'type' => 'string',
-            'sanitize_callback' => 'sanitize_text_field',
+            'sanitize_callback' => fn($value) => FLACSO_Integrations_Settings::sanitize_secret_keep(self::OPTION_TELEGRAM_BOT_TOKEN, sanitize_text_field((string) $value)),
             'default' => '',
         ]);
         register_setting(self::SETTINGS_GROUP, self::OPTION_TELEGRAM_CHAT_ID, [
@@ -92,7 +92,7 @@ final class FLACSO_System_Settings {
         ]);
         register_setting(self::SETTINGS_GROUP, self::OPTION_RECAPTCHA_SECRET_KEY, [
             'type' => 'string',
-            'sanitize_callback' => 'sanitize_text_field',
+            'sanitize_callback' => fn($value) => FLACSO_Integrations_Settings::sanitize_secret_keep(self::OPTION_RECAPTCHA_SECRET_KEY, sanitize_text_field((string) $value)),
             'default' => '',
         ]);
     }
@@ -186,7 +186,7 @@ final class FLACSO_System_Settings {
                     </tr>
                     <tr>
                         <th scope="row"><label for="<?php echo esc_attr(self::OPTION_WEBHOOK_TOKEN); ?>"><?php esc_html_e('Token compartido', 'flacso-uruguay'); ?></label></th>
-                        <td><input class="regular-text code" type="password" autocomplete="new-password" id="<?php echo esc_attr(self::OPTION_WEBHOOK_TOKEN); ?>" name="<?php echo esc_attr(self::OPTION_WEBHOOK_TOKEN); ?>" value="<?php echo esc_attr((string) get_option(self::OPTION_WEBHOOK_TOKEN, '')); ?>"></td>
+                        <td><?php FLACSO_Integrations_Settings::render_secret_field(self::OPTION_WEBHOOK_TOKEN, ''); ?></td>
                     </tr>
                 </table>
 
@@ -194,7 +194,7 @@ final class FLACSO_System_Settings {
                 <table class="form-table" role="presentation">
                     <tr>
                         <th scope="row"><label for="<?php echo esc_attr(self::OPTION_TELEGRAM_BOT_TOKEN); ?>"><?php esc_html_e('Telegram Bot Token', 'flacso-uruguay'); ?></label></th>
-                        <td><input class="regular-text code" type="password" autocomplete="new-password" id="<?php echo esc_attr(self::OPTION_TELEGRAM_BOT_TOKEN); ?>" name="<?php echo esc_attr(self::OPTION_TELEGRAM_BOT_TOKEN); ?>" value="<?php echo esc_attr((string) get_option(self::OPTION_TELEGRAM_BOT_TOKEN, '')); ?>"></td>
+                        <td><?php FLACSO_Integrations_Settings::render_secret_field(self::OPTION_TELEGRAM_BOT_TOKEN, ''); ?></td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="<?php echo esc_attr(self::OPTION_TELEGRAM_CHAT_ID); ?>"><?php esc_html_e('Telegram Chat ID', 'flacso-uruguay'); ?></label></th>
@@ -234,7 +234,7 @@ final class FLACSO_System_Settings {
                     </tr>
                     <tr>
                         <th scope="row"><label for="<?php echo esc_attr(self::OPTION_RECAPTCHA_SECRET_KEY); ?>"><?php esc_html_e('reCAPTCHA Secret Key', 'flacso-uruguay'); ?></label></th>
-                        <td><input class="regular-text code" type="password" autocomplete="new-password" id="<?php echo esc_attr(self::OPTION_RECAPTCHA_SECRET_KEY); ?>" name="<?php echo esc_attr(self::OPTION_RECAPTCHA_SECRET_KEY); ?>" value="<?php echo esc_attr((string) get_option(self::OPTION_RECAPTCHA_SECRET_KEY, '')); ?>"></td>
+                        <td><?php FLACSO_Integrations_Settings::render_secret_field(self::OPTION_RECAPTCHA_SECRET_KEY, ''); ?></td>
                     </tr>
                 </table>
 
