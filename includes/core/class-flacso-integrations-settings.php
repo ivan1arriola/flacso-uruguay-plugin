@@ -86,7 +86,7 @@ class FLACSO_Integrations_Settings {
         ]);
         register_setting(self::SETTINGS_GROUP, self::OPTION_META_ACCESS_TOKEN, [
             'type' => 'string',
-            'sanitize_callback' => 'sanitize_text_field',
+            'sanitize_callback' => [self::class, 'sanitize_meta_access_token'],
             'default' => '',
         ]);
         register_setting(self::SETTINGS_GROUP, self::OPTION_GA4_MEASUREMENT_ID, [
@@ -155,8 +155,13 @@ class FLACSO_Integrations_Settings {
         return $value !== '' ? $value : (string) get_option(self::OPTION_GA4_API_SECRET, '');
     }
 
+    /** Un envío vacío o nulo conserva el token de Meta guardado (el campo nunca se rellena con él). */
+    public static function sanitize_meta_access_token($value): string {
+        $value = preg_replace('/[\x00-\x20\x7F]+/', '', (string) $value);
+        return $value !== '' ? $value : (string) get_option(self::OPTION_META_ACCESS_TOKEN, '');
+    }
+
     private static function render_ga4_section(): void {
-        $has_secret = (string) get_option(self::OPTION_GA4_API_SECRET, '') !== '';
         ?>
         <h3><?php esc_html_e('Google Analytics 4 (Measurement Protocol)', 'flacso-uruguay'); ?></h3>
         <?php if (defined('FLACSO_GA4_MEASUREMENT_ID') || defined('FLACSO_GA4_API_SECRET')) : ?>
@@ -170,25 +175,35 @@ class FLACSO_Integrations_Settings {
             'G-XXXXXXXXXX',
             __('Envía Lead y SubmitApplication a GA4 desde el servidor. Requiere también el API secret.', 'flacso-uruguay')
         );
-        if ($has_secret) :
-            ?>
-            <div class="flacso-integrations-field">
-                <label><?php esc_html_e('GA4 API secret', 'flacso-uruguay'); ?></label>
+        self::render_secret_field(self::OPTION_GA4_API_SECRET, __('GA4 API secret', 'flacso-uruguay'));
+    }
+
+    /**
+     * Campo de secreto guardado: nunca imprime el valor. Con secreto guardado
+     * muestra «Configurado · Reemplazar» y avisa que guardar uno nuevo sobrescribe.
+     */
+    private static function render_secret_field(string $option_name, string $label, string $placeholder = '', string $description = ''): void {
+        $has_secret = (string) get_option($option_name, '') !== '';
+        $placeholder_attr = $placeholder !== '' && !$has_secret ? ' placeholder="' . esc_attr($placeholder) . '"' : '';
+        $input = '<input id="' . esc_attr($option_name) . '" name="' . esc_attr($option_name) . '" type="password" class="regular-text code" value=""' . $placeholder_attr . ' autocomplete="new-password" spellcheck="false" />';
+        ?>
+        <div class="flacso-integrations-field">
+            <?php if ($has_secret) : ?>
+                <label><?php echo esc_html($label); ?></label>
                 <details>
                     <summary><?php esc_html_e('Configurado · Reemplazar', 'flacso-uruguay'); ?></summary>
-                    <input id="<?php echo esc_attr(self::OPTION_GA4_API_SECRET); ?>" name="<?php echo esc_attr(self::OPTION_GA4_API_SECRET); ?>" type="password" class="regular-text code" value="" autocomplete="new-password" spellcheck="false" />
+                    <?php echo $input; // phpcs:ignore WordPress.Security.EscapeOutput -- atributos escapados arriba. ?>
                     <p class="flacso-integrations-help"><?php esc_html_e('Al guardar un valor nuevo se sobrescribe el actual. Si lo dejás vacío, se conserva.', 'flacso-uruguay'); ?></p>
                 </details>
-            </div>
-            <?php
-        else :
-            ?>
-            <div class="flacso-integrations-field">
-                <label for="<?php echo esc_attr(self::OPTION_GA4_API_SECRET); ?>"><?php esc_html_e('GA4 API secret', 'flacso-uruguay'); ?></label>
-                <input id="<?php echo esc_attr(self::OPTION_GA4_API_SECRET); ?>" name="<?php echo esc_attr(self::OPTION_GA4_API_SECRET); ?>" type="password" class="regular-text code" value="" autocomplete="new-password" spellcheck="false" />
-            </div>
-            <?php
-        endif;
+            <?php else : ?>
+                <label for="<?php echo esc_attr($option_name); ?>"><?php echo esc_html($label); ?></label>
+                <?php echo $input; // phpcs:ignore WordPress.Security.EscapeOutput -- atributos escapados arriba. ?>
+            <?php endif; ?>
+            <?php if ($description !== '') : ?>
+                <p class="flacso-integrations-help"><?php echo esc_html($description); ?></p>
+            <?php endif; ?>
+        </div>
+        <?php
     }
 
     public static function get_mailjet_settings(): array {
@@ -1349,10 +1364,9 @@ class FLACSO_Integrations_Settings {
                     '123456789012345',
                     __('ID numérico del Pixel/dataset web que recibirá los eventos del sitio.', 'flacso-uruguay')
                 );
-                self::render_input_field(
+                self::render_secret_field(
                     self::OPTION_META_ACCESS_TOKEN,
                     __('Meta CAPI Access Token', 'flacso-uruguay'),
-                    'password',
                     'EAAG...',
                     __('Token usado por WordPress para enviar eventos server-side al endpoint de Conversions API.', 'flacso-uruguay')
                 );
