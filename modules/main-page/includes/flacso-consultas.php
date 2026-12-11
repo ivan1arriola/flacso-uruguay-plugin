@@ -43,9 +43,6 @@ if ( file_exists( dirname(__DIR__) . '/flacso-common.php' ) ) {
 if ( ! defined( 'FLACSO_CONSULTAS_HABILITADO' ) ) {
 	define( 'FLACSO_CONSULTAS_HABILITADO', true );
 }
-if ( ! defined( 'FLACSO_WEBHOOK_URL' ) ) {
-	define( 'FLACSO_WEBHOOK_URL', 'https://script.google.com/macros/s/AKfycbx7Vyd3cOX0_kyY78dASZKsULA6bH_F4r08vjoFBPwtP-b_19JZV5T0mQS-QXSuuamt/exec' );
-}
 if ( ! defined( 'FLACSO_EMAIL_CONTACTO' ) ) {
 	define( 'FLACSO_EMAIL_CONTACTO', 'inscripciones@flacso.edu.uy' );
 }

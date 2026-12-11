@@ -66,7 +66,7 @@ class FLACSO_Telegram { const OPTION_BOT_TOKEN = 'flacso_telegram_bot_token'; co
 class FLACSO_Error_Notifier { const OPTION_EMAIL = 'flacso_error_email'; }
 class FLACSO_Admin_Menu { const OPTION = 'flacso_unified_menu'; }
 require_once $root . '/includes/core/class-flacso-system-settings.php';
-$sys = ['flacso_webhook_token' => 'WHtok-777', 'flacso_telegram_bot_token' => '123:TGsecret', 'fc_recaptcha_secret_key' => 'RCsecret-9'];
+$sys = ['flacso_telegram_bot_token' => '123:TGsecret', 'fc_recaptcha_secret_key' => 'RCsecret-9'];
 $GLOBALS['opts'] = $sys;
 ob_start();
 FLACSO_System_Settings::render_page();
@@ -75,7 +75,10 @@ foreach ($sys as $opt => $val) {
     secret_assert(strpos($page, $val) === false, "Sistema: el HTML no contiene {$opt}");
     secret_assert(strpos($page, 'name="' . $opt . '"') !== false, "Sistema: existe el input {$opt}");
 }
-secret_assert(substr_count($page, 'Configurado · Reemplazar') === 3, 'Sistema: tres secretos configurados');
+secret_assert(substr_count($page, 'Configurado · Reemplazar') === 2, 'Sistema: dos secretos configurados');
+foreach (['flacso_webhook_token', 'fc_consultas_webhook_url', 'flacso_preinscripciones_webhook_url'] as $removed) {
+    secret_assert(strpos($page, 'name="' . $removed . '"') === false, "Sistema: ya no renderiza {$removed}");
+}
 foreach ($sys as $opt => $val) {
     secret_assert(FLACSO_Integrations_Settings::sanitize_secret_keep($opt, '') === $val, "{$opt} vacío conserva");
     secret_assert(FLACSO_Integrations_Settings::sanitize_secret_keep($opt, null) === $val, "{$opt} null conserva");

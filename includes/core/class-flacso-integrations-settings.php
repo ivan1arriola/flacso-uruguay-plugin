@@ -9,10 +9,8 @@ class FLACSO_Integrations_Settings {
     private const PAGE_SLUG_META = 'flacso-integracion-meta';
     private const SETTINGS_GROUP = 'flacso_integraciones_group';
 
-    private const OPTION_CONSULTAS_WEBHOOK_URL = 'fc_consultas_webhook_url';
     private const OPTION_INFO_REQUEST_WEBHOOK_URL = 'fc_oferta_webhook_url';
     private const OPTION_OFERTA_FLOTANTE_ENDPOINT = 'flacso_oferta_consulta_endpoint_url';
-    private const OPTION_PREINSCRIPCIONES_WEBHOOK_URL = 'flacso_preinscripciones_webhook_url';
     private const OPTION_RECAPTCHA_SITE_KEY = 'fc_recaptcha_site_key';
     private const OPTION_RECAPTCHA_SECRET_KEY = 'fc_recaptcha_secret_key';
     private const OPTION_NAV_ANNOUNCEMENT_ENABLED = 'flacso_nav_announcement_enabled';
@@ -1205,20 +1203,10 @@ class FLACSO_Integrations_Settings {
                             let message = '';
                             let tokenVar = '';
 
-                            if (finalUrl.searchParams.has('fc_consultas_webhook_test')) {
-                                status = finalUrl.searchParams.get('fc_consultas_webhook_test');
-                                code = finalUrl.searchParams.get('fc_consultas_webhook_code') || '';
-                                message = finalUrl.searchParams.get('fc_consultas_webhook_message') || '';
-                                tokenVar = 'FLACSO_WEBHOOK_TOKEN';
-                            } else if (finalUrl.searchParams.has('fc_oferta_webhook_test')) {
+                            if (finalUrl.searchParams.has('fc_oferta_webhook_test')) {
                                 status = finalUrl.searchParams.get('fc_oferta_webhook_test');
                                 code = finalUrl.searchParams.get('fc_oferta_webhook_code') || '';
                                 message = finalUrl.searchParams.get('fc_oferta_webhook_message') || '';
-                                tokenVar = 'FLACSO_WEBHOOK_TOKEN';
-                            } else if (finalUrl.searchParams.has('flacso_preinscripciones_webhook_test')) {
-                                status = finalUrl.searchParams.get('flacso_preinscripciones_webhook_test');
-                                code = finalUrl.searchParams.get('flacso_preinscripciones_webhook_code') || '';
-                                message = finalUrl.searchParams.get('flacso_preinscripciones_webhook_message') || '';
                                 tokenVar = 'FLACSO_WEBHOOK_TOKEN';
                             }
 
@@ -1626,18 +1614,11 @@ class FLACSO_Integrations_Settings {
                     <span class="flacso-card-icon">📝</span>
                     <h2><?php esc_html_e('Preinscripciones', 'flacso-uruguay'); ?></h2>
                 </div>
-                <p class="flacso-integrations-lead"><?php esc_html_e('Define el endpoint que recibe las preinscripciones académicas. La integración soportada es la app Next.js en /api/preinscripciones/ofertas.', 'flacso-uruguay'); ?></p>
+                <p class="flacso-integrations-lead"><?php esc_html_e('Ajustes de las preinscripciones académicas.', 'flacso-uruguay'); ?></p>
             </div>
 
             <div class="flacso-card-body">
                 <?php
-                self::render_input_field(
-                    self::OPTION_PREINSCRIPCIONES_WEBHOOK_URL,
-                    __('Webhook de preinscripciones', 'flacso-uruguay'),
-                    'url',
-                    'https://tu-editor.com/api/preinscripciones/ofertas',
-                    __('Si este campo queda vacío, el plugin intentará derivarlo desde la URL base del editor externo.', 'flacso-uruguay')
-                );
                 self::render_input_field(
                     self::OPTION_SEMINARIOS_DIAS_CIERRE_POST_INICIO,
                     __('Días para cierre de inscripción tras inicio de seminario', 'flacso-uruguay'),
@@ -1958,13 +1939,6 @@ class FLACSO_Integrations_Settings {
 
         if (!function_exists('fc_render_webhook_test_notice')) {
             return;
-        }
-
-        if (isset($_GET['fc_consultas_webhook_test'])) {
-            $status = sanitize_key(wp_unslash($_GET['fc_consultas_webhook_test']));
-            $code = isset($_GET['fc_consultas_webhook_code']) ? absint(wp_unslash($_GET['fc_consultas_webhook_code'])) : 0;
-            $message = isset($_GET['fc_consultas_webhook_message']) ? sanitize_text_field(wp_unslash($_GET['fc_consultas_webhook_message'])) : '';
-            fc_render_webhook_test_notice($status, $code, $message, 'FLACSO_WEBHOOK_TOKEN');
         }
 
         if (isset($_GET['fc_oferta_webhook_test'])) {

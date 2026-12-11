@@ -138,7 +138,7 @@ settings_assert(isset($GLOBALS["registered_rest_routes"]["/flacso/v1/ofertas/set
 settings_assert(!isset($GLOBALS["registered_rest_routes"]["/flacso/v1/ofertas/settings/mailjet-lists"]), "La ruta retirada /flacso/v1/ofertas/settings/mailjet-lists no debe registrarse");
 
 // 2. Lectura enmascarada (include_secrets = false)
-update_option("flacso_webhook_token", "secret-token-12345");
+update_option("fc_telegram_bot_token", "secret-token-12345");
 update_option("flacso_mailjet_api_key", "mailjet-key-abcde");
 update_option("flacso_carta_mas_info_section_title", "Más información");
 update_option("flacso_mailjet_sender_email", "posgrados@flacso.edu.uy");
@@ -148,7 +148,7 @@ $res_public = FLACSO_Academic_Settings_API::get_settings($req_public);
 $data_public = $res_public->data["data"];
 
 settings_assert($res_public->data["ok"] === true, "get_settings debe devolver ok: true");
-settings_assert($data_public["flacso_webhook_token"] === "********", "Token debe estar enmascarado");
+settings_assert($data_public["fc_telegram_bot_token"] === "********", "Token debe estar enmascarado");
 settings_assert($data_public["flacso_mailjet_api_key"] === "********", "Mailjet key debe estar enmascarada");
 settings_assert($data_public["flacso_mailjet_sender_email"] === "posgrados@flacso.edu.uy", "Sender email debe coincidir");
 settings_assert($data_public["carta_mas_info_section_title"] === "Más información", "Título carta debe coincidir");
@@ -161,16 +161,18 @@ $req_secrets = new WP_REST_Request("GET", ["include_secrets" => 1]);
 $res_secrets = FLACSO_Academic_Settings_API::get_settings($req_secrets);
 $data_secrets = $res_secrets->data["data"];
 
-settings_assert($data_secrets["flacso_webhook_token"] === "secret-token-12345", "Token real con include_secrets=1");
+settings_assert($data_secrets["fc_telegram_bot_token"] === "secret-token-12345", "Token real con include_secrets=1");
 settings_assert($data_secrets["flacso_mailjet_api_key"] === "mailjet-key-abcde", "Mailjet key real con include_secrets=1");
 
 // 4. Actualización de ajustes (update_settings)
 $update_payload = [
     "carta_mas_info_section_title" => "Información Ampliada",
     "flacso_mailjet_sender_name" => "Facultad FLACSO",
-    "flacso_webhook_token" => "new-token-9999",
+    "fc_telegram_bot_token" => "new-token-9999",
     "flacso_meta_enabled" => 1,
     "fc_consultas_webhook_url" => "https://webhook.example.test/consultas",
+    "flacso_webhook_token" => "legacy-token",
+    "flacso_preinscripciones_webhook_url" => "https://webhook.example.test/preinscripciones",
     "financiacion_html" => "<p>Texto financiero retirado</p>",
     "carta_mas_info_financiacion_html" => "<p>Otro texto retirado</p>",
     "carta_mas_info_financiacion_title" => "Financiación antigua",
@@ -182,9 +184,12 @@ $data_updated = $res_update->data["data"];
 
 settings_assert(get_option("flacso_carta_mas_info_section_title") === "Información Ampliada", "Opción flacso_carta_mas_info_section_title actualizada en DB");
 settings_assert(get_option("flacso_mailjet_sender_name") === "Facultad FLACSO", "Opción sender_name actualizada");
-settings_assert(get_option("flacso_webhook_token") === "new-token-9999", "Token actualizado");
+settings_assert(get_option("fc_telegram_bot_token") === "new-token-9999", "Token actualizado");
 settings_assert(get_option("flacso_meta_enabled") === 1, "Meta enabled actualizado a 1");
-settings_assert(get_option("fc_consultas_webhook_url") === "https://webhook.example.test/consultas", "Webhook url actualizada");
+settings_assert(get_option("fc_consultas_webhook_url", null) === null && get_option("flacso_webhook_token", null) === null && get_option("flacso_preinscripciones_webhook_url", null) === null, "La API ignora los webhooks retirados");
+foreach (["flacso_webhook_token", "fc_consultas_webhook_url", "flacso_preinscripciones_webhook_url"] as $removed_key) {
+    settings_assert(!array_key_exists($removed_key, $data_public), "La API no expone {$removed_key}");
+}
 settings_assert(get_option("flacso_financiacion_html", null) === null, "La API ignora escritura de financiación retirada");
 settings_assert(get_option("flacso_carta_mas_info_financiacion_title", null) === null, "La API ignora título de tarjeta retirado");
 
@@ -221,14 +226,14 @@ foreach ($roles as $role => $caps) {
 }
 
 // Defensa en profundidad: aunque el permiso se relaje, get_settings no revela secretos a no administradores.
-update_option("flacso_webhook_token", "token-real-777");
+update_option("fc_telegram_bot_token", "token-real-777");
 foreach (["anonimo", "colaborador", "editor"] as $role) {
     $GLOBALS["wp_current_caps"] = $roles[$role];
     $masked = FLACSO_Academic_Settings_API::get_settings(new WP_REST_Request("GET", ["include_secrets" => 1]))->data["data"];
-    settings_assert($masked["flacso_webhook_token"] === "********", "include_secrets=1 no revela secretos al rol {$role}");
+    settings_assert($masked["fc_telegram_bot_token"] === "********", "include_secrets=1 no revela secretos al rol {$role}");
 }
 $GLOBALS["wp_current_caps"] = $roles["administrador"];
 $full = FLACSO_Academic_Settings_API::get_settings(new WP_REST_Request("GET", ["include_secrets" => 1]))->data["data"];
-settings_assert($full["flacso_webhook_token"] === "token-real-777", "El administrador sí lee el secreto con include_secrets=1");
+settings_assert($full["fc_telegram_bot_token"] === "token-real-777", "El administrador sí lee el secreto con include_secrets=1");
 
 echo "OK FLACSO_Academic_Settings_API contract & functional test\n";

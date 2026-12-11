@@ -47,14 +47,12 @@ final class FLACSO_Academic_Settings_API {
             }
         }
 
-        $token = get_option("flacso_webhook_token", "");
         $fc_telegram_bot_token = get_option("fc_telegram_bot_token", "");
         $fc_recaptcha_secret_key = get_option("fc_recaptcha_secret_key", "");
         $flacso_mailjet_api_key = get_option("flacso_mailjet_api_key", "");
         $flacso_mailjet_secret_key = get_option("flacso_mailjet_secret_key", "");
         $flacso_meta_access_token = get_option("flacso_meta_access_token", "");
 
-        $masked_token = !empty($token) && !$include_secrets ? "********" : $token;
         $masked_fc_telegram_bot_token = !empty($fc_telegram_bot_token) && !$include_secrets ? "********" : $fc_telegram_bot_token;
         $masked_fc_recaptcha_secret_key = !empty($fc_recaptcha_secret_key) && !$include_secrets ? "********" : $fc_recaptcha_secret_key;
         $masked_flacso_mailjet_api_key = !empty($flacso_mailjet_api_key) && !$include_secrets ? "********" : $flacso_mailjet_api_key;
@@ -64,15 +62,12 @@ final class FLACSO_Academic_Settings_API {
         return rest_ensure_response([
             "ok" => true,
             "data" => array_merge([                "mensaje_bienvenida" => get_option("flacso_mensaje_bienvenida", ""),
-                "flacso_webhook_token" => $masked_token,
                 "flacso_google_drive_folder_id" => get_option("flacso_google_drive_folder_id", ""),
                 "flacso_webhook_forms_drive_folder_id" => get_option("flacso_webhook_forms_drive_folder_id", ""),
                 "correos_excluidos" => get_option("flacso_correos_excluidos", ""),
 
                 // Variables de integraciones
-                "fc_consultas_webhook_url" => get_option("fc_consultas_webhook_url", ""),
                 "fc_oferta_webhook_url" => get_option("fc_oferta_webhook_url", ""),
-                "flacso_preinscripciones_webhook_url" => get_option("flacso_preinscripciones_webhook_url", ""),
                 "flacso_oferta_consulta_endpoint_url" => get_option("flacso_oferta_consulta_endpoint_url", ""),
                 "fc_telegram_bot_token" => $masked_fc_telegram_bot_token,
                 "fc_telegram_chat_id" => get_option("fc_telegram_chat_id", ""),
@@ -101,12 +96,6 @@ final class FLACSO_Academic_Settings_API {
         if (isset($payload["mensaje_bienvenida"])) {
             update_option("flacso_mensaje_bienvenida", wp_kses_post($payload["mensaje_bienvenida"]));
         }
-        if (isset($payload["flacso_webhook_token"])) {
-            $new_token = sanitize_text_field($payload["flacso_webhook_token"]);
-            if ($new_token !== "********") {
-                update_option("flacso_webhook_token", $new_token);
-            }
-        }
         if (isset($payload["flacso_google_drive_folder_id"])) {
             update_option("flacso_google_drive_folder_id", sanitize_text_field($payload["flacso_google_drive_folder_id"]));
         }
@@ -119,14 +108,8 @@ final class FLACSO_Academic_Settings_API {
         FLACSO_Carta_Settings::update_from_payload($payload);
 
         // Variables de integraciones
-        if (isset($payload["fc_consultas_webhook_url"])) {
-            update_option("fc_consultas_webhook_url", esc_url_raw($payload["fc_consultas_webhook_url"]));
-        }
         if (isset($payload["fc_oferta_webhook_url"])) {
             update_option("fc_oferta_webhook_url", esc_url_raw($payload["fc_oferta_webhook_url"]));
-        }
-        if (isset($payload["flacso_preinscripciones_webhook_url"])) {
-            update_option("flacso_preinscripciones_webhook_url", esc_url_raw($payload["flacso_preinscripciones_webhook_url"]));
         }
         if (isset($payload["flacso_oferta_consulta_endpoint_url"])) {
             update_option("flacso_oferta_consulta_endpoint_url", esc_url_raw($payload["flacso_oferta_consulta_endpoint_url"]));

@@ -15,9 +15,6 @@ final class FLACSO_System_Settings {
     public const PAGE_SLUG = 'flacso-sistema';
     private const SETTINGS_GROUP = 'flacso_system_group';
 
-    private const OPTION_CONSULTAS_WEBHOOK_URL = 'fc_consultas_webhook_url';
-    private const OPTION_WEBHOOK_TOKEN = 'flacso_webhook_token';
-    private const OPTION_PREINSCRIPCIONES_WEBHOOK_URL = 'flacso_preinscripciones_webhook_url';
     private const OPTION_TELEGRAM_BOT_TOKEN = FLACSO_Telegram::OPTION_BOT_TOKEN;
     private const OPTION_TELEGRAM_CHAT_ID = FLACSO_Telegram::OPTION_CHAT_ID;
     private const OPTION_USE_RECAPTCHA = 'fc_use_recaptcha';
@@ -45,21 +42,6 @@ final class FLACSO_System_Settings {
     }
 
     public static function register_settings(): void {
-        register_setting(self::SETTINGS_GROUP, self::OPTION_CONSULTAS_WEBHOOK_URL, [
-            'type' => 'string',
-            'sanitize_callback' => 'esc_url_raw',
-            'default' => '',
-        ]);
-        register_setting(self::SETTINGS_GROUP, self::OPTION_WEBHOOK_TOKEN, [
-            'type' => 'string',
-            'sanitize_callback' => fn($value) => FLACSO_Integrations_Settings::sanitize_secret_keep(self::OPTION_WEBHOOK_TOKEN, sanitize_text_field((string) $value)),
-            'default' => '',
-        ]);
-        register_setting(self::SETTINGS_GROUP, self::OPTION_PREINSCRIPCIONES_WEBHOOK_URL, [
-            'type' => 'string',
-            'sanitize_callback' => 'esc_url_raw',
-            'default' => '',
-        ]);
         register_setting(self::SETTINGS_GROUP, self::OPTION_TELEGRAM_BOT_TOKEN, [
             'type' => 'string',
             'sanitize_callback' => fn($value) => FLACSO_Integrations_Settings::sanitize_secret_keep(self::OPTION_TELEGRAM_BOT_TOKEN, sanitize_text_field((string) $value)),
@@ -149,13 +131,11 @@ final class FLACSO_System_Settings {
             ? FLACSO_Mautic_Client::is_configured()
             : false;
 
-        $consultas_url = trim((string) get_option(self::OPTION_CONSULTAS_WEBHOOK_URL, ''));
-        $preinscripciones_url = trim((string) get_option(self::OPTION_PREINSCRIPCIONES_WEBHOOK_URL, ''));
         $error_alert_email = (string) get_option(FLACSO_Error_Notifier::OPTION_EMAIL, '');
         ?>
         <div class="wrap">
             <h1><?php esc_html_e('Sistema', 'flacso-uruguay'); ?></h1>
-            <p><?php esc_html_e('Diagnóstico técnico y conexiones que aún dependen de servicios externos. Las consultas de ofertas y seminarios no se configuran aquí: se procesan directamente en WordPress.', 'flacso-uruguay'); ?></p>
+            <p><?php esc_html_e('Diagnóstico técnico y conexiones con servicios externos. Las consultas de ofertas y seminarios no se configuran aquí: se procesan directamente en WordPress.', 'flacso-uruguay'); ?></p>
 
             <?php settings_errors(); ?>
 
@@ -165,30 +145,11 @@ final class FLACSO_System_Settings {
                     <?php self::status_row(__('PostgreSQL configurado', 'flacso-uruguay'), $pg_ready, __('Se usan las constantes FLACSO_PG_* del servidor.', 'flacso-uruguay')); ?>
                     <?php self::status_row(__('Extensión pdo_pgsql', 'flacso-uruguay'), $pdo_ready); ?>
                     <?php self::status_row(__('Mautic transaccional', 'flacso-uruguay'), $mail_ready, __('La configuración se administra en FLACSO > Correos.', 'flacso-uruguay')); ?>
-                    <?php self::status_row(__('Consultas generales', 'flacso-uruguay'), $consultas_url !== '', $consultas_url); ?>
-                    <?php self::status_row(__('Preinscripciones', 'flacso-uruguay'), $preinscripciones_url !== '', $preinscripciones_url); ?>
                 </tbody>
             </table>
 
             <form method="post" action="options.php" style="margin-top:24px">
                 <?php settings_fields(self::SETTINGS_GROUP); ?>
-
-                <h2><?php esc_html_e('Servicios todavía externos', 'flacso-uruguay'); ?></h2>
-                <p class="description"><?php esc_html_e('Solo se muestran flujos que todavía requieren un endpoint externo. El webhook de ofertas fue retirado.', 'flacso-uruguay'); ?></p>
-                <table class="form-table" role="presentation">
-                    <tr>
-                        <th scope="row"><label for="<?php echo esc_attr(self::OPTION_CONSULTAS_WEBHOOK_URL); ?>"><?php esc_html_e('Consultas generales', 'flacso-uruguay'); ?></label></th>
-                        <td><input class="large-text code" type="url" id="<?php echo esc_attr(self::OPTION_CONSULTAS_WEBHOOK_URL); ?>" name="<?php echo esc_attr(self::OPTION_CONSULTAS_WEBHOOK_URL); ?>" value="<?php echo esc_attr($consultas_url); ?>"></td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><label for="<?php echo esc_attr(self::OPTION_PREINSCRIPCIONES_WEBHOOK_URL); ?>"><?php esc_html_e('Preinscripciones', 'flacso-uruguay'); ?></label></th>
-                        <td><input class="large-text code" type="url" id="<?php echo esc_attr(self::OPTION_PREINSCRIPCIONES_WEBHOOK_URL); ?>" name="<?php echo esc_attr(self::OPTION_PREINSCRIPCIONES_WEBHOOK_URL); ?>" value="<?php echo esc_attr($preinscripciones_url); ?>"></td>
-                    </tr>
-                    <tr>
-                        <th scope="row"><label for="<?php echo esc_attr(self::OPTION_WEBHOOK_TOKEN); ?>"><?php esc_html_e('Token compartido', 'flacso-uruguay'); ?></label></th>
-                        <td><?php FLACSO_Integrations_Settings::render_secret_field(self::OPTION_WEBHOOK_TOKEN, ''); ?></td>
-                    </tr>
-                </table>
 
                 <h2><?php esc_html_e('Formularios y notificaciones', 'flacso-uruguay'); ?></h2>
                 <table class="form-table" role="presentation">

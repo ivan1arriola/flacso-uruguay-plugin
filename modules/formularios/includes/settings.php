@@ -155,50 +155,6 @@ function fc_handle_send_test_email() {
 }
 add_action( 'admin_post_fc_send_test_email', 'fc_handle_send_test_email' );
 
-function fc_handle_test_consultas_webhook() {
-    if ( ! current_user_can( 'manage_options' ) ) {
-        wp_die( esc_html__( 'No tienes permisos suficientes.', 'flacso-flacso-formulario-consultas' ) );
-    }
-    if ( ! isset( $_POST['fc_consultas_webhook_test_nonce'] ) || ! wp_verify_nonce( wp_unslash( $_POST['fc_consultas_webhook_test_nonce'] ), 'fc_test_consultas_webhook' ) ) {
-        wp_die( esc_html__( 'Solicitud no válida.', 'flacso-flacso-formulario-consultas' ) );
-    }
-
-    $result = function_exists( 'fc_send_consulta_webhook_test' )
-        ? fc_send_consulta_webhook_test()
-        : [
-            'ok'      => false,
-            'code'    => 0,
-            'error'   => 'La prueba del webhook no está disponible.',
-            'message' => '',
-        ];
-
-    $args = [
-        'fc_consultas_webhook_test' => $result['ok'] ? 'success' : 'fail',
-    ];
-
-    if ( ! empty( $result['code'] ) ) {
-        $args['fc_consultas_webhook_code'] = (int) $result['code'];
-    }
-
-    $message = '';
-    if ( ! empty( $result['message'] ) ) {
-        $message = sanitize_text_field( (string) $result['message'] );
-    } elseif ( ! empty( $result['error'] ) ) {
-        $message = sanitize_text_field( (string) $result['error'] );
-    }
-
-    if ( '' !== $message ) {
-        $args['fc_consultas_webhook_message'] = $message;
-    }
-
-    $redirect_url = class_exists( 'FLACSO_Integrations_Settings' )
-        ? FLACSO_Integrations_Settings::get_redirect_url_from_request( $args, fc_get_consultas_settings_page_url() )
-        : fc_get_consultas_settings_page_url( $args );
-    wp_safe_redirect( $redirect_url );
-    exit;
-}
-add_action( 'admin_post_fc_test_consultas_webhook', 'fc_handle_test_consultas_webhook' );
-
 function fc_render_webhook_test_notice( $status, $code, $message, $token_variable_name ) {
     if ( 'success' === $status ) {
         echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'La app respondió correctamente y aceptó la prueba del webhook.', 'flacso-flacso-formulario-consultas' ) . '</p></div>';

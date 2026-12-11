@@ -30,7 +30,6 @@ $present = [
     '"más información"',
     'Formulario de más información FLACSO',
     'Formulario AJAX de solicitudes de más información de posgrados FLACSO.',
-    'fc_test_consultas_webhook',
     'flacso-uruguay/formulario-consulta',
     'flacso-uruguay/consultas-form',
 ];
